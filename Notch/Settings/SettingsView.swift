@@ -3,7 +3,7 @@ import AppKit
 import EventKit
 
 enum SettingsSection: String, CaseIterable, Identifiable {
-    case general, screens, appearance, interactions, animations, widgets, hotkeys, privacy, performance, about
+    case general, screens, appearance, interactions, animations, widgets, plugins, hotkeys, privacy, performance, about
     var id: String { rawValue }
 
     var title: String {
@@ -14,6 +14,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .interactions: return "Interações"
         case .animations: return "Animações"
         case .widgets: return "Widgets"
+        case .plugins: return "Plugins"
         case .hotkeys: return "Atalhos"
         case .privacy: return "Privacidade"
         case .performance: return "Desempenho"
@@ -29,6 +30,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .interactions: return "cursorarrow.motionlines"
         case .animations: return "wand.and.stars"
         case .widgets: return "square.grid.2x2"
+        case .plugins: return "puzzlepiece.extension"
         case .hotkeys: return "keyboard"
         case .privacy: return "hand.raised"
         case .performance: return "speedometer"
@@ -66,6 +68,7 @@ struct SettingsView: View {
                     case .interactions: InteractionsSection()
                     case .animations: AnimationsSection()
                     case .widgets: WidgetsSection()
+                    case .plugins: PluginsSection()
                     case .hotkeys: HotkeysSection()
                     case .privacy: PrivacySection()
                     case .performance: PerformanceSection()
@@ -398,6 +401,7 @@ private struct WidgetsSection: View {
     @ObservedObject private var settings = AppEnvironment.shared.settings
     @ObservedObject private var calendar = AppEnvironment.shared.calendar
     @ObservedObject private var timer = AppEnvironment.shared.timer
+    @ObservedObject private var plugins = AppEnvironment.shared.plugins
 
     var body: some View {
         Section("Páginas") {
@@ -406,14 +410,14 @@ private struct WidgetsSection: View {
                     TextField("Nome", text: Binding(get: { layout.pages[index].name }, set: { layout.pages[index].name = $0 }))
                     ForEach(page.widgets) { w in
                         HStack {
-                            Label(w.kind.title, systemImage: w.kind.symbol)
+                            Label(w.title, systemImage: w.symbol)
                             Spacer()
                             Picker("", selection: Binding(get: { w.size }, set: { newSize in
                                 if let i = layout.pages[index].widgets.firstIndex(where: { $0.id == w.id }) {
                                     layout.pages[index].widgets[i].size = newSize
                                 }
                             })) {
-                                ForEach(w.kind.supportedSizes) { Text($0.title).tag($0) }
+                                ForEach(w.supportedSizes) { Text($0.title).tag($0) }
                             }
                             .labelsHidden().frame(width: 170)
                             Button(role: .destructive) {
@@ -424,8 +428,8 @@ private struct WidgetsSection: View {
                     }
                     .onMove { from, to in layout.pages[index].widgets.move(fromOffsets: from, toOffset: to) }
                     Menu("Adicionar widget") {
-                        ForEach(WidgetKind.allCases) { kind in
-                            Button(kind.title) { layout.pages[index].widgets.append(WidgetInstance(kind: kind, size: kind.defaultSize)) }
+                        ForEach(plugins.widgetChoices) { choice in
+                            Button(choice.title) { layout.pages[index].widgets.append(choice.instance) }
                         }
                     }
                 } label: {
@@ -594,12 +598,12 @@ private struct PrivacySection: View {
             LabeledContent("Onde ficam", value: AppPaths.support.path)
             Button("Mostrar pasta no Finder") { NSWorkspace.shared.activateFileViewerSelecting([AppPaths.support]) }
             Button("Apagar todos os dados do Mac Orbe…", role: .destructive) { confirmErase = true }
-                .confirmationDialog("Apagar notas, histórico, bandeja, atalhos e preferências do Mac Orbe?", isPresented: $confirmErase) {
+                .confirmationDialog("Apagar notas, histórico, bandeja, atalhos, plugins e preferências do Mac Orbe?", isPresented: $confirmErase) {
                     Button("Apagar tudo", role: .destructive) { AppEnvironment.shared.eraseAllData() }
                 } message: {
                     Text("Seus arquivos originais não são tocados. Esta ação não pode ser desfeita.")
                 }
-            Text("Sem telemetria, sem conta, sem servidor. A única conexão de rede é a capa do álbum do Spotify, quando a música está ativa.")
+            Text("Sem telemetria, sem conta, sem servidor. O Mac Orbe só usa a rede para a capa do álbum do Spotify, quando a música está ativa. Plugins que você instala só acessam os domínios que você aprovou.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }

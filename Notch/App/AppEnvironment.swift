@@ -24,6 +24,7 @@ final class AppEnvironment {
     let audio: AudioActivityService
     let whatsapp = WhatsAppFavorites()
     let mirror = MirrorService()
+    let plugins = PluginService()
     let hotkeys = HotKeyManager()
     private var statusItem: StatusItemController?
     private var settingsWindow: NSWindow?
@@ -150,6 +151,7 @@ final class AppEnvironment {
         files.clear()
         clipboard.clear(includingPinned: true)
         notes.deleteAll()
+        plugins.removeAll()
         for name in ["layout", "layout2", "layout3", "layout4", "tray", "clipboard", "notes", "shortcuts", "shortcuts2", "whatsapp"] { JSONStore.remove(name) }
         settings.resetAll()
         layout.reset()

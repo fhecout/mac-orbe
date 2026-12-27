@@ -38,7 +38,7 @@ struct WidgetHost: View {
             .onChange(of: editing) { _, on in setWiggle(on) }
             .onAppear { setWiggle(editing) }
             .accessibilityElement(children: .contain)
-            .accessibilityLabel(instance.kind.title)
+            .accessibilityLabel(instance.title)
     }
 
     /// Cartões largos (Dock, bandeja) só acendem a borda; os menores também sobem um pouco.
@@ -70,13 +70,13 @@ struct WidgetHost: View {
                     return true
                 }
             VStack(spacing: 6) {
-                Label(instance.kind.title, systemImage: instance.kind.symbol)
+                Label(instance.title, systemImage: instance.symbol)
                     .font(NotchFont.label())
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Menu {
-                    ForEach(instance.kind.supportedSizes) { size in
+                    ForEach(instance.supportedSizes) { size in
                         Button {
                             manager.animateLayout { layout.resize(instance.id, to: size) }
                         } label: {
@@ -114,7 +114,7 @@ struct WidgetHost: View {
             .buttonStyle(PressableStyle())
             .padding(6)
             .help("Remover widget")
-            .accessibilityLabel("Remover \(instance.kind.title)")
+            .accessibilityLabel("Remover \(instance.title)")
         }
     }
 }
@@ -123,13 +123,14 @@ struct WidgetHost: View {
 struct WidgetGalleryStrip: View {
     @ObservedObject private var manager = AppEnvironment.shared.manager
     @ObservedObject private var layout = AppEnvironment.shared.layout
+    @ObservedObject private var plugins = AppEnvironment.shared.plugins
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
-                ForEach(WidgetKind.allCases) { kind in
-                    PillButton(title: kind.title, symbol: "plus") {
-                        manager.animateLayout { layout.add(kind) }
+                ForEach(plugins.widgetChoices) { choice in
+                    PillButton(title: choice.title, symbol: "plus") {
+                        manager.animateLayout { layout.add(choice.instance) }
                     }
                 }
             }

@@ -34,3 +34,7 @@ Video/output/
 Video/musica/*.wav
 Video/final/*.mp4
 Documentation/previa-*.png
+
+# Swift Package (tests)
+.build/
+.swiftpm/

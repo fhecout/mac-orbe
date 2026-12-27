@@ -324,8 +324,8 @@ final class NotchManager: ObservableObject {
     }
 
     /// Abre o painel já na página que contém o widget pedido.
-    func open(showing kind: WidgetKind, pin: Bool = false) {
-        withAnimation(SpringPresets.widget(motion)) { _ = layout.select(kind: kind) }
+    func open(showing kind: WidgetKind, pluginID: String? = nil, pin: Bool = false) {
+        withAnimation(SpringPresets.widget(motion)) { _ = layout.select(kind: kind, pluginID: pluginID) }
         open(pin: pin)
     }
 

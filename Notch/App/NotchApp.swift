@@ -5,6 +5,8 @@ import AppKit
 @main
 enum NotchApp {
     static func main() {
+        // The same executable, started by PluginProcess, runs one plugin in isolation instead of the app.
+        if CommandLine.arguments.dropFirst().first == PluginHost.argument { PluginHost.run() }
         let app = NSApplication.shared
         let delegate = AppDelegate()
         app.delegate = delegate

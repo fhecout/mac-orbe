@@ -33,6 +33,7 @@ Mac Orbe is a native macOS app that turns the notch into a small control center:
 - [How to use it](#how-to-use-it)
 - [Make it yours with AI](#make-it-yours-with-ai)
 - [Project structure](#project-structure)
+- [Plugins](#plugins)
 - [Connect your coding agent](#connect-your-coding-agent)
 - [Privacy](#privacy)
 - [Known limits](#known-limits)
@@ -156,17 +157,26 @@ Notch/
 ├── DesignSystem/   Colors, shapes, materials and Orbe (Orbe.swift)
 ├── Motion/         Durations, springs and transitions
 ├── Persistence/    Local storage
+├── Plugins/        Widgets installed without rebuilding the app
 ├── Resources/      App icon
 ├── Services/       Music, audio, sounds
 ├── Settings/       Preferences
 ├── Views/          Open, closed and preview states
 └── Widgets/        One folder per widget
-Scripts/            Build, icon and coding-agent hooks
+Examples/Plugins/   Sample plugin
+Scripts/            Build, tests, icon and coding-agent hooks
+Tests/              Automated tests
 Video/              Launch video, animated in code
 Documentation/      Technical notes (Portuguese)
 ```
 
 Good places to start: `DesignSystem/Orbe.swift` for the character, `Motion/SpringPresets.swift` for the feel of the animation and `Widgets/` for new features.
+
+## Plugins
+
+A plugin adds a widget without rebuilding or reinstalling the app. It is a folder with a `manifest.json` and a `main.js`. Install it in **Settings > Plugins** and try the sample in `Examples/Plugins/copos-de-agua.orbeplugin`.
+
+Each plugin runs in its own isolated process, with no access to your files. It can only reach the domains you approve when you install it. See [`Documentation/PLUGINS.md`](Documentation/PLUGINS.md) (Portuguese) to create your own.
 
 ## Connect your coding agent
 
@@ -184,7 +194,7 @@ The statuses are `running`, `processing`, `waiting`, `done` and `error`. To conn
 - Your data stays in `~/Library/Application Support/Notch`.
 - Calendar, camera and automation permissions are requested only when you turn on the feature.
 - Clipboard history is off by default. Content marked as confidential, or coming from password managers, is ignored.
-- The only internet request is the Spotify album cover, while music is on.
+- The only internet request Mac Orbe makes on its own is the Spotify album cover, while music is on. Plugins you install can only reach the domains you approved.
 
 ## Known limits
 
@@ -196,7 +206,7 @@ The statuses are `running`, `processing`, `waiting`, `done` and `error`. To conn
 ## Contributing
 
 1. Fork the repository and create a branch.
-2. Make your change and check that `./Scripts/build.sh` ends with `BUILD SUCCEEDED`.
+2. Make your change and check that `./Scripts/test.sh` passes and `./Scripts/build.sh` ends with `BUILD SUCCEEDED`.
 3. Open a pull request with a screenshot or a short video.
 
 Bugs and ideas are welcome in [Issues](https://github.com/fhecout/mac-orbe/issues). Made a different Orbe? Show it there too.
@@ -315,6 +325,12 @@ Não mude nenhum comportamento. Compile e liste tudo o que você traduziu.
 
 **Regras que valem para qualquer prompt:** nada de APIs privadas, nada de telemetria, pedir permissão só quando a pessoa ligar o recurso e nunca apagar arquivos originais da bandeja.
 
+## Plugins
+
+Um plugin acrescenta um widget sem compilar nem reinstalar o aplicativo. É uma pasta com um `manifest.json` e um `main.js`. Instale em **Configurações > Plugins** e experimente o exemplo em `Examples/Plugins/copos-de-agua.orbeplugin`.
+
+Cada plugin roda em um processo isolado, sem acesso aos seus arquivos, e só alcança os domínios que você aprova ao instalar. Para criar o seu, veja [`Documentation/PLUGINS.md`](Documentation/PLUGINS.md).
+
 ## Ligue o seu agente de código
 
 Qualquer ferramenta pode mandar um evento para o Orbe. Ele escuta apenas no seu próprio Mac.
@@ -331,7 +347,7 @@ Para ligar o Claude Code pelos hooks oficiais, veja [`Documentation/AGENTES.md`]
 - Seus dados ficam em `~/Library/Application Support/Notch`.
 - As permissões de calendário, câmera e automação só são pedidas quando você liga o recurso.
 - O histórico da área de transferência vem desligado e ignora conteúdo confidencial e gerenciadores de senhas.
-- A única conexão com a internet é a capa do álbum do Spotify, quando a música está ativa.
+- A única conexão que o Mac Orbe faz por conta própria é a capa do álbum do Spotify, quando a música está ativa. Plugins que você instala só alcançam os domínios que você aprovou.
 
 ## Limites conhecidos
 
@@ -341,7 +357,7 @@ Para ligar o Claude Code pelos hooks oficiais, veja [`Documentation/AGENTES.md`]
 
 ## Contribua
 
-Faça um fork, crie uma branch, confira se `./Scripts/build.sh` termina com `BUILD SUCCEEDED` e abra um pull request com uma imagem ou um vídeo curto. Erros, ideias e Orbes diferentes são bem-vindos nas [Issues](https://github.com/fhecout/mac-orbe/issues).
+Faça um fork, crie uma branch, confira se `./Scripts/test.sh` passa e se `./Scripts/build.sh` termina com `BUILD SUCCEEDED`, e abra um pull request com uma imagem ou um vídeo curto. Erros, ideias e Orbes diferentes são bem-vindos nas [Issues](https://github.com/fhecout/mac-orbe/issues).
 
 ## Por que "Orbe"?
 

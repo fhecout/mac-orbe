@@ -18,6 +18,7 @@ Notch/
 ├── Motion/         MotionTokens, SpringPresets, NotchAnimations, NotchTransitions, MotionSettings
 ├── Views/          raiz, painel aberto, aviso temporário, editor de widgets
 ├── Widgets/        um diretório por widget + WidgetRegistry
+├── Plugins/        widgets instalados sem recompilar (ver PLUGINS.md)
 ├── Services/       música, calendário, bateria e sistema, arquivos
 ├── Settings/       AppSettings (UserDefaults) e a janela de configurações
 └── Persistence/    JSONStore (arquivos em ~/Library/Application Support/Notch)
@@ -39,6 +40,12 @@ Pontos que explicam o comportamento:
 3. Adicione uma linha em `Widgets/WidgetRegistry.swift`.
 
 Ele aparece sozinho na galeria do modo de edição e nas configurações.
+
+Para criar um widget sem mexer no aplicativo, veja [`PLUGINS.md`](PLUGINS.md).
+
+## Testes automatizados
+
+`./Scripts/test.sh` testa os plugins e a leitura do layout. Funciona só com as Command Line Tools. O `Package.swift` existe apenas para isso; o aplicativo continua sendo compilado pelo `Notch.xcodeproj`.
 
 ## Ajustar o movimento
 
@@ -85,7 +92,7 @@ Energy Impact pelo Instruments e contagem de quadros durante as animações não
 
 - Cada página tem `columns` (8 a 26) em `WidgetPage`. O painel estica para os lados conforme esse número; a largura das configurações vale para 12 colunas. No modo de edição há dois botões para deixar a página mais estreita ou mais larga.
 - O tamanho "Largo" ocupa 8 colunas; "Largura completa" ocupa a linha toda da página.
-- O leiaute é salvo em `layout3.json`.
+- O leiaute é salvo em `layout4.json` (era `layout3.json` nesta rodada). Widgets que a versão atual não conhece são ignorados na leitura, sem perder o resto da página.
 - A página "Reunião" usa `Widgets/Prompter/PrompterWidget.swift`, que lê as mesmas notas do widget Notas.
 - O tema "Borda de vidro" fica em `DesignSystem/Materials.swift` (`NotchBackground`, caso `.edge`).
 

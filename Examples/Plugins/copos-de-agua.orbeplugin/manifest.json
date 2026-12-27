@@ -1,0 +1,11 @@
+{
+  "id": "com.macorbe.copos-de-agua",
+  "name": "Copos de água",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "author": "Mac Orbe",
+  "description": "Conta quantos copos de água você bebeu hoje.",
+  "symbol": "drop.fill",
+  "sizes": ["small", "medium"],
+  "refreshSeconds": 60
+}
