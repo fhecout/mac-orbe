@@ -174,7 +174,7 @@ Good places to start: `DesignSystem/Orbe.swift` for the character, `Motion/Sprin
 
 ## Plugins
 
-A plugin adds a widget without rebuilding or reinstalling the app. It is a folder with a `manifest.json` and a `main.js`. Install it in **Settings > Plugins** and try the sample in `Examples/Plugins/copos-de-agua.orbeplugin`.
+A plugin adds a widget without rebuilding or reinstalling the app. It is a folder with a `manifest.json` and a `main.js`. Install it in **Settings > Plugins**, from a folder or from a public GitHub, GitLab or Bitbucket repository, and try the sample in `Examples/Plugins/copos-de-agua.orbeplugin`.
 
 Each plugin runs in its own isolated process, with no access to your files. It can only reach the domains you approve when you install it. See [`Documentation/PLUGINS.md`](Documentation/PLUGINS.md) (Portuguese) to create your own.
 
@@ -327,7 +327,7 @@ Não mude nenhum comportamento. Compile e liste tudo o que você traduziu.
 
 ## Plugins
 
-Um plugin acrescenta um widget sem compilar nem reinstalar o aplicativo. É uma pasta com um `manifest.json` e um `main.js`. Instale em **Configurações > Plugins** e experimente o exemplo em `Examples/Plugins/copos-de-agua.orbeplugin`.
+Um plugin acrescenta um widget sem compilar nem reinstalar o aplicativo. É uma pasta com um `manifest.json` e um `main.js`. Instale em **Configurações > Plugins**, a partir de uma pasta ou de um repositório público no GitHub, no GitLab ou no Bitbucket, e experimente o exemplo em `Examples/Plugins/copos-de-agua.orbeplugin`.
 
 Cada plugin roda em um processo isolado, sem acesso aos seus arquivos, e só alcança os domínios que você aprova ao instalar. Para criar o seu, veja [`Documentation/PLUGINS.md`](Documentation/PLUGINS.md).
 

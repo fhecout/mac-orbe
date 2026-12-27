@@ -18,6 +18,7 @@ final class PluginService: ObservableObject {
     private static let recordsName = "plugins"
 
     @Published private(set) var installed: [Installed] = []
+    @Published private(set) var installingFromRepository = false
     private var records: [PluginRecord]
     private var runtimes: [String: PluginRuntime] = [:]
     private let library = PluginLibrary(root: AppPaths.folder("Plugins"))
@@ -50,11 +51,40 @@ final class PluginService: ObservableObject {
             guard confirm(package.manifest) else { return }
             try install(package)
         } catch {
-            let alert = NSAlert()
-            alert.alertStyle = .warning
-            alert.messageText = "Não foi possível instalar o plugin"
-            alert.informativeText = error.localizedDescription
-            alert.runModal()
+            show(error)
+        }
+    }
+
+    /// Downloads a public repository and installs the plugin found in it. Nothing from the repository is executed.
+    func installFromRepository(_ text: String) async {
+        let started = await MainActor.run { () -> Bool in
+            guard !installingFromRepository else { return false }
+            installingFromRepository = true
+            return true
+        }
+        guard started else { return }
+        defer { Task { @MainActor in installingFromRepository = false } }
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("orbe-repo-" + UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        do {
+            let repository = try PluginRepository.parse(text)
+            let data = try await PluginRepositoryDownload(hosts: repository.host.downloadHosts).fetch(repository.archiveURL)
+            try await Task.detached { try PluginArchive.extract(data, to: folder) }.value
+            let found = try PluginArchive.plugins(in: folder, subdirectory: repository.subdirectory)
+            // The download resumes off the main thread. Alerts and AppKit windows cannot be created there.
+            let chosen: URL?
+            if found.count == 1 {
+                chosen = found[0]
+            } else {
+                chosen = await MainActor.run { choose(found, root: folder) }
+            }
+            guard let chosen else { return }
+            let package = try PluginPackage.read(at: chosen)
+            let accepted = await MainActor.run { confirm(package.manifest, source: repository.pageURL) }
+            guard accepted else { return }
+            try await MainActor.run { try install(package) }
+        } catch {
+            await MainActor.run { show(error) }
         }
     }
 
@@ -117,7 +147,7 @@ final class PluginService: ObservableObject {
         return "PluginData/" + id
     }
 
-    private func confirm(_ manifest: PluginManifest) -> Bool {
+    private func confirm(_ manifest: PluginManifest, source: String? = nil) -> Bool {
         let current = plugin(manifest.id)
         let alert = NSAlert()
         alert.messageText = current == nil ? "Instalar \"\(manifest.name)\"?"
@@ -127,14 +157,42 @@ final class PluginService: ObservableObject {
             : "Pede acesso à internet nestes domínios:\n" + manifest.hosts.map { "• " + $0 }.joined(separator: "\n")
                 + "\n\nO que você digitar ou guardar no plugin pode ser enviado a eles."
         alert.informativeText = [
+            source.map { "Origem: \($0)" },
             "Versão \(manifest.version)" + (manifest.author.map { " · Autor informado: \($0)" } ?? ""),
             manifest.description,
             access,
             "O plugin não acessa seus arquivos nem outros aplicativos.",
+            source == nil ? nil : "O Mac Orbe só lê o código do repositório. Nada dele é executado na instalação.",
         ].compactMap { $0 }.joined(separator: "\n\n")
         alert.addButton(withTitle: current == nil ? "Instalar" : "Substituir")
         alert.addButton(withTitle: "Cancelar")
         return alert.runModal() == .alertFirstButtonReturn
+    }
+
+    private func choose(_ folders: [URL], root: URL) -> URL? {
+        let alert = NSAlert()
+        alert.messageText = "Este repositório tem mais de um plugin"
+        alert.informativeText = "Escolha qual instalar."
+        let menu = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 320, height: 26), pullsDown: false)
+        let base = root.path.hasSuffix("/") ? root.path : root.path + "/"
+        for folder in folders {
+            let relative = folder.path.hasPrefix(base) ? String(folder.path.dropFirst(base.count)) : folder.lastPathComponent
+            menu.addItem(withTitle: relative)
+        }
+        alert.accessoryView = menu
+        alert.addButton(withTitle: "Continuar")
+        alert.addButton(withTitle: "Cancelar")
+        guard alert.runModal() == .alertFirstButtonReturn else { return nil }
+        let index = menu.indexOfSelectedItem
+        return folders.indices.contains(index) ? folders[index] : nil
+    }
+
+    private func show(_ error: Error) {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = "Não foi possível instalar o plugin"
+        alert.informativeText = error.localizedDescription
+        alert.runModal()
     }
 }
 

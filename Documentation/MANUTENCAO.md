@@ -45,7 +45,7 @@ Para criar um widget sem mexer no aplicativo, veja [`PLUGINS.md`](PLUGINS.md).
 
 ## Testes automatizados
 
-`./Scripts/test.sh` testa os plugins e a leitura do layout. Funciona só com as Command Line Tools. O `Package.swift` existe apenas para isso; o aplicativo continua sendo compilado pelo `Notch.xcodeproj`.
+`./Scripts/test.sh` testa os plugins, a leitura do layout e os atalhos de edição. Funciona só com as Command Line Tools. O `Package.swift` existe apenas para isso; o aplicativo continua sendo compilado pelo `Notch.xcodeproj`.
 
 ## Ajustar o movimento
 

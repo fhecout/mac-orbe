@@ -9,7 +9,8 @@ let package = Package(
         .target(name: "OrbeCore", path: "Notch",
                 // Everything that needs the whole app. A new file missing here only causes a warning.
                 exclude: [
-                    "App", "Motion", "Resources", "Services", "Settings", "Views", "Widgets", "Core/ActivityManager.swift",
+                    "App/AppDelegate.swift", "App/AppEnvironment.swift", "App/NotchApp.swift",
+                    "Motion", "Resources", "Services", "Settings", "Views", "Widgets", "Core/ActivityManager.swift",
                     "Core/AppIdentity.swift", "Core/HotKeyManager.swift", "Core/MouseTracker.swift",
                     "Core/NotchManager.swift", "Core/NotchPanel.swift", "Core/NotchState.swift",
                     "Core/PermissionManager.swift", "Core/ScreenManager.swift", "Core/StatusItemController.swift",
@@ -18,7 +19,7 @@ let package = Package(
                     "DesignSystem/Typography.swift", "Plugins/PluginService.swift", "Plugins/PluginWidget.swift",
                     "Plugins/PluginsSection.swift",
                 ],
-                sources: ["Plugins/Core", "Core/WidgetLayout.swift", "Core/WidgetGalleryLayout.swift", "DesignSystem/Spacing.swift", "Persistence/JSONStore.swift"]),
+                sources: ["Plugins/Core", "App/AppMenu.swift", "Core/WidgetLayout.swift", "Core/WidgetGalleryLayout.swift", "DesignSystem/Spacing.swift", "Persistence/JSONStore.swift"]),
         .executableTarget(name: "PluginHostTool", dependencies: ["OrbeCore"], path: "Tests/PluginHostTool"),
         .testTarget(name: "OrbeCoreTests", dependencies: ["OrbeCore", "PluginHostTool"], path: "Tests/OrbeCoreTests"),
     ]

@@ -4,9 +4,12 @@ Um plugin acrescenta um widget ao Mac Orbe sem compilar nem reinstalar o aplicat
 
 ## Instalar
 
-1. Abra **Configurações > Plugins > Instalar plugin…** e escolha a pasta do plugin.
-2. Confira os domínios que ele pede e confirme.
-3. Adicione o widget pelo ícone de grade do painel, ou em Configurações > Widgets.
+1. Abra **Configurações > Plugins**.
+2. Escolha **Instalar de uma pasta…**, ou cole o endereço de um repositório público do GitHub, do GitLab ou do Bitbucket e clique em **Instalar do repositório**.
+3. Confira os domínios que ele pede e confirme.
+4. Adicione o widget pelo ícone de grade do painel, ou em Configurações > Widgets.
+
+O endereço pode ser a página do repositório (`https://github.com/dono/plugin`) ou um link para a pasta do plugin (`https://github.com/dono/plugin/tree/main/pasta`). Também aceito `git@github.com:dono/plugin.git`: o download é sempre por https, sem Git e sem SSH. O repositório precisa ser público e o arquivo baixado, ter no máximo 8 MB. Se houver mais de um plugin, o Orbe pergunta qual instalar. Nomes de branch com `/` não são aceitos; use a tag ou o commit.
 
 Para testar agora, instale `Examples/Plugins/copos-de-agua.orbeplugin`. Para atualizar um plugin, instale a versão nova por cima: os dados dele são mantidos.
 
@@ -103,6 +106,7 @@ O plugin roda enquanto algum widget dele está visível. O evento `refresh` é e
 - **Internet pelo Orbe:** quem faz o pedido é o aplicativo, que confere o domínio também a cada redirecionamento. Só HTTPS, sem cookies nem credenciais salvas.
 - **Aprovação:** os domínios valem como estavam na instalação. Editar o manifesto depois não libera domínios novos.
 - **Travamentos:** um plugin que não responde em 3 segundos é encerrado e só volta quando você pede. Uma falha nele não derruba o Orbe.
+- **Repositório:** o download só sai de github.com, gitlab.com ou bitbucket.org, e só segue redirecionamento dentro do mesmo site. O zip é conferido antes de abrir: sem caminhos `..`, sem atalhos simbólicos e com limite de tamanho. Nada do repositório é executado.
 - **O que isso não cobre:** um plugin pode enviar aos domínios aprovados o que você digitar ou guardar nele. Não há limite de memória, nem assinatura que comprove o autor.
 
 ## Por dentro
@@ -110,11 +114,12 @@ O plugin roda enquanto algum widget dele está visível. O evento `refresh` é e
 | Arquivo em `Notch/Plugins/` | Papel |
 |---|---|
 | `Core/PluginManifest.swift`, `PluginLibrary.swift` | Validação e cópia para `~/Library/Application Support/Notch/Plugins` |
+| `Core/PluginRepository.swift`, `PluginArchive.swift`, `PluginRepositoryDownload.swift` | Endereço, download e leitura do repositório público |
 | `Core/PluginEngine.swift` | JavaScriptCore e a API `orbe` |
 | `Core/PluginHost.swift` | Entrada do processo isolado |
 | `Core/PluginProcess.swift`, `PluginProtocol.swift` | Mensagens em JSON, uma por linha, e o limite de tempo |
 | `Core/PluginNetwork.swift` | Domínios permitidos e pedidos |
 | `Core/PluginRuntime.swift` | Liga e desliga o processo conforme os widgets visíveis |
-| `PluginService.swift`, `PluginWidget.swift`, `PluginsSection.swift` | Estado, desenho e página de Configurações |
+| `PluginService.swift`, `PluginWidget.swift`, `PluginsSection.swift` | Estado, desenho e página de Configurações. Depois do download, o aviso de instalação volta para a thread principal. |
 
 Testes: `./Scripts/test.sh`. Os de `PluginRuntimeTests` usam processos isolados de verdade e falham em um terminal que já esteja dentro de uma sandbox.
