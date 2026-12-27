@@ -126,16 +126,27 @@ struct WidgetGalleryStrip: View {
     @ObservedObject private var plugins = AppEnvironment.shared.plugins
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 6) {
-                ForEach(plugins.widgetChoices) { choice in
-                    PillButton(title: choice.title, symbol: "plus") {
-                        manager.animateLayout { layout.add(choice.instance) }
+        let lines = manager.galleryLines
+        let overflows = WidgetGalleryLayout.naturalHeight(lines.count) > manager.galleryHeight
+        ScrollView(.vertical) {
+            VStack(alignment: .leading, spacing: WidgetGalleryLayout.spacing) {
+                ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                    HStack(spacing: WidgetGalleryLayout.spacing) {
+                        ForEach(line) { choice in
+                            PillButton(title: choice.title, symbol: "plus") {
+                                manager.animateLayout { layout.add(choice.instance) }
+                            }
+                        }
                     }
                 }
             }
             .padding(.horizontal, NotchSpacing.panelInset)
+            .padding(.vertical, WidgetGalleryLayout.verticalPadding)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxHeight: .infinity)
+        .scrollDisabled(!overflows)
+        .scrollIndicators(overflows ? .visible : .never)
+        // macOS hides the bar when idle, so it flashes to show that there is more below.
+        .scrollIndicatorsFlash(onAppear: overflows)
     }
 }

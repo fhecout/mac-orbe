@@ -48,6 +48,13 @@ struct PillButton: View {
     let action: () -> Void
     @State private var hovering = false
 
+    /// Width of a button with a symbol, rounded up. Used to break lines before drawing.
+    static func width(title: String) -> CGFloat {
+        let font = NSFont.systemFont(ofSize: 10, weight: .semibold)
+        let text = (title as NSString).size(withAttributes: [.font: font]).width
+        return ceil(text) + 12 + 4 + 20
+    }
+
     var body: some View {
         Button(action: action) {
             HStack(spacing: 4) {

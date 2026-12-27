@@ -183,12 +183,31 @@ final class NotchManager: ObservableObject {
     }
 
     var expandedSize: CGSize {
+        var h = pageHeight
+        if state == .editing { h += galleryHeight }
+        h += pull
+        return CGSize(width: expandedWidth, height: min(h, maxPanelHeight))
+    }
+
+    private var maxPanelHeight: CGFloat { NotchManager.canvas.height - 40 }
+
+    /// Header and widgets of the current page, without the gallery.
+    private var pageHeight: CGFloat {
         let rows = layout.rows(for: layout.currentPage)
         let heights = rows.isEmpty ? [rowHeight] : rows.map { WidgetMetrics.height(row: $0) * scale }
-        var h = metrics.notchHeight + 6 + heights.reduce(0, +) + CGFloat(heights.count - 1) * gridSpacing + NotchSpacing.panelInset
-        if state == .editing { h += 50 }
-        h += pull
-        return CGSize(width: expandedWidth, height: min(h, NotchManager.canvas.height - 40))
+        return metrics.notchHeight + 6 + heights.reduce(0, +) + CGFloat(heights.count - 1) * gridSpacing + NotchSpacing.panelInset
+    }
+
+    /// "Add widget" buttons of the edit mode, already split into lines that fit the panel.
+    var galleryLines: [[WidgetChoice]] {
+        let choices = AppEnvironment.shared.plugins.widgetChoices
+        return WidgetGalleryLayout.lines(widths: choices.map { PillButton.width(title: $0.title) },
+                                         available: expandedWidth - NotchSpacing.panelInset * 2)
+            .map { line in line.map { choices[$0] } }
+    }
+
+    var galleryHeight: CGFloat {
+        WidgetGalleryLayout.height(lineCount: galleryLines.count, room: maxPanelHeight - pageHeight)
     }
 
     func bodySize(for s: NotchState) -> CGSize {

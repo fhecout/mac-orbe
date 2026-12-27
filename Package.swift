@@ -18,7 +18,7 @@ let package = Package(
                     "DesignSystem/Typography.swift", "Plugins/PluginService.swift", "Plugins/PluginWidget.swift",
                     "Plugins/PluginsSection.swift",
                 ],
-                sources: ["Plugins/Core", "Core/WidgetLayout.swift", "DesignSystem/Spacing.swift", "Persistence/JSONStore.swift"]),
+                sources: ["Plugins/Core", "Core/WidgetLayout.swift", "Core/WidgetGalleryLayout.swift", "DesignSystem/Spacing.swift", "Persistence/JSONStore.swift"]),
         .executableTarget(name: "PluginHostTool", dependencies: ["OrbeCore"], path: "Tests/PluginHostTool"),
         .testTarget(name: "OrbeCoreTests", dependencies: ["OrbeCore", "PluginHostTool"], path: "Tests/OrbeCoreTests"),
     ]
