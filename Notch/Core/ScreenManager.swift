@@ -23,14 +23,22 @@ struct ScreenInfo: Identifiable, Equatable {
     var hasNotch: Bool
 }
 
+/// Tela que repete o notch fechado e os avisos.
+struct MirrorScreen: Identifiable, Equatable {
+    var id: String
+    var metrics: NotchMetrics
+}
+
 /// Escolhe a tela do notch e acompanha mudanças de monitor e de resolução.
 final class ScreenManager: ObservableObject {
     @Published private(set) var metrics = NotchMetrics()
     /// Telas conectadas agora, para a página de configurações.
     @Published private(set) var connected: [ScreenInfo] = []
+    /// Outras telas que mostram o notch ao mesmo tempo, sem abrir o painel.
+    @Published private(set) var mirrors: [MirrorScreen] = []
     /// Identificador da tela em uso.
     @Published private(set) var currentID = ""
-    /// Verdadeiro quando o notch deve acompanhar o cursor e existe mais de uma tela permitida.
+    /// Verdadeiro quando existe mais de uma tela permitida e a tela ativa acompanha o cursor.
     /// Fica guardado aqui para o caminho do mouse não ler as preferências a cada evento.
     private(set) var followsCursor = false
     /// Telas permitidas no modo de acompanhar, guardadas pelo mesmo motivo.
@@ -66,31 +74,25 @@ final class ScreenManager: ObservableObject {
         ScreenInfo(id: stableID(s), name: s.localizedName, frame: s.frame, hasNotch: hasNotch(s))
     }
 
-    /// Decide a tela do notch. Não consulta o sistema, para poder ser conferida com telas de exemplo.
+    /// Decide a tela ativa, onde o notch abre e responde ao mouse.
+    /// Não consulta o sistema, para poder ser conferida com telas de exemplo.
     /// - Parameters:
-    ///   - main: tela com a janela em uso, para a preferência "Tela principal".
-    ///   - cursor: posição do cursor, usada só no modo de acompanhar.
-    ///   - current: tela em uso agora; continua nela quando o cursor está em uma tela não permitida.
-    static func pick(screens: [ScreenInfo], mode: String, preferred: String, excluded: [String],
-                     main: String?, cursor: CGPoint?, current: String?) -> ScreenInfo? {
+    ///   - cursor: posição do cursor.
+    ///   - current: tela ativa agora; continua nela quando o cursor está em uma tela não permitida.
+    static func pick(screens: [ScreenInfo], excluded: [String], cursor: CGPoint?, current: String?) -> ScreenInfo? {
         guard let first = screens.first else { return nil }
-        let notch = screens.first(where: \.hasNotch) ?? first
-        if mode == "follow" {
-            var allowed = screens.filter { !excluded.contains($0.id) }
-            // Com todas desligadas o notch não pode sumir: volta para a tela padrão.
-            if allowed.isEmpty { allowed = [notch] }
-            if let cursor, let under = allowed.first(where: { $0.frame.contains(cursor) }) { return under }
-            if let current, let same = allowed.first(where: { $0.id == current }) { return same }
-            return allowed.first(where: \.hasNotch) ?? allowed[0]
-        }
-        switch preferred {
-        case "main":
-            return screens.first { $0.id == main } ?? first
-        case "auto", "builtin":
-            return notch
-        default:
-            return screens.first { $0.id == preferred } ?? notch
-        }
+        var allowed = screens.filter { !excluded.contains($0.id) }
+        // Com todas desligadas o notch não pode sumir: volta para a tela com notch.
+        if allowed.isEmpty { allowed = [screens.first(where: \.hasNotch) ?? first] }
+        if let cursor, let under = allowed.first(where: { $0.frame.contains(cursor) }) { return under }
+        if let current, let same = allowed.first(where: { $0.id == current }) { return same }
+        return allowed.first(where: \.hasNotch) ?? allowed[0]
+    }
+
+    /// Telas que mostram o notch sem ser a ativa. Só existem no modo "em todas ao mesmo tempo".
+    static func mirrors(screens: [ScreenInfo], mode: String, excluded: [String], active: String) -> [ScreenInfo] {
+        guard mode == "all" else { return [] }
+        return screens.filter { $0.id != active && !excluded.contains($0.id) }
     }
 
     /// Tela onde o notch deve aparecer, conforme a preferência.
@@ -98,15 +100,9 @@ final class ScreenManager: ObservableObject {
 
     private func target(cursor: CGPoint) -> NSScreen? {
         let screens = NSScreen.screens
-        let infos = screens.map(ScreenManager.info)
-        // Preferências antigas guardavam o número da tela; converte para o identificador estável.
-        var preferred = settings.preferredScreen
-        if let old = screens.first(where: { ScreenManager.displayID($0) == preferred }) {
-            preferred = ScreenManager.stableID(old)
-        }
         let chosen = ScreenManager.pick(
-            screens: infos, mode: settings.screenMode, preferred: preferred, excluded: settings.excludedScreens,
-            main: NSScreen.main.map(ScreenManager.stableID), cursor: cursor, current: currentID.isEmpty ? nil : currentID)
+            screens: screens.map(ScreenManager.info), excluded: settings.excludedScreens,
+            cursor: cursor, current: currentID.isEmpty ? nil : currentID)
         return screens.first { ScreenManager.stableID($0) == chosen?.id } ?? screens.first
     }
 
@@ -124,7 +120,7 @@ final class ScreenManager: ObservableObject {
         if infos != connected { connected = infos }
         let excluded = settings.excludedScreens
         allowed = infos.filter { !excluded.contains($0.id) }
-        followsCursor = settings.screenMode == "follow" && allowed.count > 1
+        followsCursor = allowed.count > 1
         guard let screen = targetScreen else { return }
         apply(screen)
     }
@@ -132,6 +128,17 @@ final class ScreenManager: ObservableObject {
     private func apply(_ screen: NSScreen) {
         let id = ScreenManager.stableID(screen)
         if id != currentID { currentID = id }
+        let m = ScreenManager.metrics(for: screen)
+        if m != metrics { metrics = m }
+        let all = NSScreen.screens
+        let list = ScreenManager.mirrors(screens: connected, mode: settings.screenMode,
+                                         excluded: settings.excludedScreens, active: id)
+            .compactMap { info in all.first { ScreenManager.stableID($0) == info.id } }
+            .map { MirrorScreen(id: ScreenManager.stableID($0), metrics: ScreenManager.metrics(for: $0)) }
+        if list != mirrors { mirrors = list }
+    }
+
+    static func metrics(for screen: NSScreen) -> NotchMetrics {
         var m = NotchMetrics()
         m.screenFrame = screen.frame
         m.scale = screen.backingScaleFactor
@@ -151,6 +158,6 @@ final class ScreenManager: ObservableObject {
             m.notchWidth = 180
             m.centerX = screen.frame.midX
         }
-        if m != metrics { metrics = m }
+        return m
     }
 }

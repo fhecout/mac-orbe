@@ -32,6 +32,9 @@ final class NotchManager: ObservableObject {
     let screens: ScreenManager
 
     private(set) var panel: NotchPanel?
+    /// Janelas que repetem o notch nos outros monitores, pela identificação da tela.
+    private var mirrorPanels: [String: NotchPanel] = [:]
+    private var mirrorScreens: [MirrorScreen] = []
     private let tracker = MouseTracker()
     private var openWork: DispatchWorkItem?
     private var closeWork: DispatchWorkItem?
@@ -78,6 +81,10 @@ final class NotchManager: ObservableObject {
             self.metrics = m
             self.positionPanel()
             if moved { self.checkFullscreen() }
+        }.store(in: &cancellables)
+
+        screens.$mirrors.receive(on: DispatchQueue.main).sink { [weak self] list in
+            self?.syncMirrors(list)
         }.store(in: &cancellables)
 
         activities.$live.receive(on: DispatchQueue.main).sink { [weak self] _ in
@@ -149,6 +156,34 @@ final class NotchManager: ObservableObject {
                       width: c.width, height: c.height)
     }
 
+    /// Cria, move e fecha as janelas dos outros monitores conforme a lista atual.
+    private func syncMirrors(_ list: [MirrorScreen]) {
+        mirrorScreens = list
+        for (id, panel) in mirrorPanels where !list.contains(where: { $0.id == id }) {
+            panel.orderOut(nil)
+            mirrorPanels[id] = nil
+        }
+        let c = MirrorNotchView.canvas
+        for screen in list {
+            let m = screen.metrics
+            let frame = NSRect(x: (m.centerX - c.width / 2).rounded(), y: m.screenFrame.maxY - c.height,
+                               width: c.width, height: c.height)
+            let panel = mirrorPanels[screen.id] ?? NotchPanel(contentRect: frame)
+            // As medidas mudam com a resolução, então o conteúdo é refeito junto.
+            let host = NotchHostingView(rootView: MirrorNotchView(manager: self, metrics: m))
+            host.sizingOptions = []
+            host.frame = NSRect(origin: .zero, size: c)
+            host.autoresizingMask = [.width, .height]
+            panel.contentView = host
+            panel.ignoresMouseEvents = true
+            panel.setFrame(frame, display: true)
+            panel.orderFrontRegardless()
+            mirrorPanels[screen.id] = panel
+        }
+        checkFullscreen()
+        applyFullscreenVisibility()
+    }
+
     private func positionPanel() {
         panel?.setFrame(panelFrame, display: true)
         panel?.orderFrontRegardless()
@@ -185,6 +220,8 @@ final class NotchManager: ObservableObject {
     var expandedSize: CGSize {
         var h = pageHeight
         if state == .editing { h += galleryHeight }
+        // A resposta do ChatGPT precisa de espaço para um texto de verdade.
+        if WidgetMetrics.env?.chat.expanded == true { h = max(h, metrics.notchHeight + 6 + 190 + NotchSpacing.panelInset) }
         h += pull
         return CGSize(width: expandedWidth, height: min(h, maxPanelHeight))
     }
@@ -499,7 +536,7 @@ final class NotchManager: ObservableObject {
         // Com mais de uma tela, o notch vai para a tela onde o cursor está. Só troca fechado,
         // para um painel aberto ou fixado não sumir da frente de quem está usando.
         if screens.followsCursor, !metrics.screenFrame.contains(loc),
-           state == .collapsed || state == .compact, type != .leftMouseDown {
+           state == .collapsed || state == .compact || state == .temporaryActivity, type != .leftMouseDown {
             screens.follow(loc)
         }
         // Caminho rápido: com o notch fechado e o cursor longe da câmera não há nada a calcular.
@@ -632,6 +669,15 @@ final class NotchManager: ObservableObject {
     }
 
     #if DEBUG
+    /// Mostra um notch repetido na própria tela, deslocado, para conferir o desenho sem outro monitor.
+    func debugMirror(_ on: Bool) {
+        var m = metrics
+        m.hasPhysicalNotch = false
+        m.notchWidth = 180
+        m.centerX = metrics.centerX - 480
+        syncMirrors(on ? [MirrorScreen(id: "debug", metrics: m)] : screens.mirrors)
+    }
+
     func debugMouse(dx: Double, dy: Double) {
         handleMouse(CGPoint(x: metrics.centerX + dx, y: metrics.screenFrame.maxY - dy), .mouseMoved)
     }
@@ -688,35 +734,42 @@ final class NotchManager: ObservableObject {
     private func checkFullscreen() {
         let menuLevel = Int(CGWindowLevelForKey(.mainMenuWindow))
         let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
-        // Em tela cheia a janela da barra de menus sai da lista de janelas visíveis.
         let screenTop = NSScreen.screens.first?.frame.maxY ?? 0
-        // Sem "Os monitores têm Spaces separados", só a tela principal tem barra de menus.
-        // Nas outras a falta dela não quer dizer tela cheia.
-        if !NSScreen.screensHaveSeparateSpaces, let primary = NSScreen.screens.first,
-           primary.frame != metrics.screenFrame {
-            if isFullscreen { isFullscreen = false; applyFullscreenVisibility() }
-            return
+        let primary = NSScreen.screens.first?.frame
+        /// Em tela cheia a janela da barra de menus sai da lista de janelas visíveis.
+        func isFull(_ frame: CGRect) -> Bool {
+            // Sem "Os monitores têm Spaces separados", só a tela principal tem barra de menus.
+            // Nas outras a falta dela não quer dizer tela cheia.
+            if !NSScreen.screensHaveSeparateSpaces, frame != primary { return false }
+            let menuBarVisible = list.contains { w in
+                guard (w[kCGWindowLayer as String] as? Int) == menuLevel,
+                      let b = w[kCGWindowBounds as String] as? [String: CGFloat],
+                      let x = b["X"], let y = b["Y"], let width = b["Width"] else { return false }
+                // Coordenadas do Quartz têm origem no topo da tela principal.
+                let midX = x + width / 2
+                let top = screenTop - y
+                return midX >= frame.minX && midX <= frame.maxX && abs(top - frame.maxY) < 4
+            }
+            return !menuBarVisible
         }
-        let menuBarVisible = list.contains { w in
-            guard (w[kCGWindowLayer as String] as? Int) == menuLevel,
-                  let b = w[kCGWindowBounds as String] as? [String: CGFloat],
-                  let x = b["X"], let y = b["Y"], let width = b["Width"] else { return false }
-            // Coordenadas do Quartz têm origem no topo da tela principal.
-            let midX = x + width / 2
-            let top = screenTop - y
-            return midX >= metrics.screenFrame.minX && midX <= metrics.screenFrame.maxX
-                && abs(top - metrics.screenFrame.maxY) < 4
-        }
-        let full = !menuBarVisible
-        if full != isFullscreen {
-            isFullscreen = full
+        let full = isFull(metrics.screenFrame)
+        let mirrorsFull = Set(mirrorScreens.filter { isFull($0.metrics.screenFrame) }.map(\.id))
+        if full != isFullscreen || mirrorsFull != fullscreenMirrors {
+            fullscreenMirrors = mirrorsFull
+            if full != isFullscreen { isFullscreen = full }
             applyFullscreenVisibility()
         }
     }
+
+    /// Monitores repetidos que estão com um aplicativo em tela cheia.
+    private var fullscreenMirrors: Set<String> = []
 
     private func applyFullscreenVisibility() {
         let hide = isFullscreen && settings.fullscreenBehavior == .hide
         panel?.alphaValue = hide ? 0 : 1
         if hide { panel?.ignoresMouseEvents = true }
+        for (id, mirror) in mirrorPanels {
+            mirror.alphaValue = settings.fullscreenBehavior == .hide && fullscreenMirrors.contains(id) ? 0 : 1
+        }
     }
 }

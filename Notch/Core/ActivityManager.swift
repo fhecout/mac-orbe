@@ -15,6 +15,8 @@ struct TemporaryActivity: Identifiable {
     var duration: TimeInterval = 4
     /// Ícone do aplicativo de origem; quando existe, o símbolo vira um selo pequeno sobre ele.
     var icon: NSImage? = nil
+    /// Desenho próprio no lugar do ícone (por exemplo, o Orbe segurando um copo).
+    var art: AnyView? = nil
 }
 
 /// Atividade contínua mostrada nas laterais do notch fechado.

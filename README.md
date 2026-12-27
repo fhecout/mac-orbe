@@ -50,6 +50,24 @@ Mac Orbe is a native macOS app that turns the notch into a small control center:
 
 **And Orbe?** He sits in the corner of the panel. He blinks, follows your cursor with his eyes, dances when music plays and celebrates when a coding agent finishes. Click him and he jumps.
 
+**New in 0.3.0**
+
+- **Download alerts:** Orbe tells you when a download finishes.
+- **Ask ChatGPT in the notch:** the answer comes through Codex, OpenAI's official tool. You need Codex installed and signed in. Without it, the card copies your question and opens ChatGPT.
+- **Water and break reminders:** the little cup was an idea by Matheus Alcantara.
+- **Orbe's mood:** he gets sleepy when the battery is low and sweats when the Mac is under heavy load.
+- **Bluetooth headphones:** an alert when they connect, with the battery level when macOS reports it.
+- **Smaller images and zip files:** right-click a file in the tray. The result is a new file next to the original.
+- **Pull request alerts:** for the public GitHub repositories you add.
+- **Long commands:** put `Scripts/orbe` in front of a build or test, and Orbe tells you when it ends.
+- **Dancing to the beat:** Orbe follows the rhythm of Spotify or Apple Music.
+- **Every monitor:** the notch and its alerts show on all your monitors at once, and the panel opens on the one your cursor is on. In **Settings > Displays** ("Telas") you pick which monitors get Orbe, one by one.
+- **New Settings window:** a sidebar with one icon per page, a short description on each page and a drawing of your monitors in their real arrangement. It can be resized and goes full screen.
+- **Panel editor:** in **Settings > Panel** ("Painel") you build each page: drag widgets to reorder, change their size, and add new ones from the widget catalog.
+- **Search and backup:** search any setting from the sidebar, and export or import your settings and pages as a file.
+
+Download alerts, reminders, pull request alerts and dancing to the beat are off until you turn them on in **Settings > Widgets**.
+
 | Home | Focus |
 |---|---|
 | ![Home](Documentation/midia/shot-inicio.png) | ![Focus](Documentation/midia/shot-foco.png) |
@@ -186,20 +204,36 @@ Any tool can send an event to Orbe. He listens only on your own Mac.
 ./Scripts/notch-event done "Build finished" "Claude Code" "My project"
 ```
 
-The statuses are `running`, `processing`, `waiting`, `done` and `error`. To connect Claude Code with its official hooks, see [`Documentation/AGENTES.md`](Documentation/AGENTES.md).
+The statuses are `running`, `processing`, `waiting`, `done` and `error`. For a long command, put `Scripts/orbe` in front of it:
+
+```bash
+./Scripts/orbe npm run build
+```
+
+To connect Claude Code with its official hooks, see [`Documentation/AGENTES.md`](Documentation/AGENTES.md).
 
 ## Privacy
 
 - No account, no server and no telemetry.
 - Your data stays in `~/Library/Application Support/Notch`.
-- Calendar, camera and automation permissions are requested only when you turn on the feature.
+- Calendar, camera, automation, Downloads folder and system audio permissions are requested only when you use the feature that needs them.
+- Download alerts look only at the names, sizes and download mark of files in the Downloads folder, never at their contents.
+- To dance to the beat, Orbe listens only to Spotify or Apple Music, and only while the panel is open. Nothing is recorded.
 - Clipboard history is off by default. Content marked as confidential, or coming from password managers, is ignored.
-- The only internet request Mac Orbe makes on its own is the Spotify album cover, while music is on. Plugins you install can only reach the domains you approved.
+- The only internet connections are:
+  - the Spotify album cover, while music is on;
+  - your question to ChatGPT, sent to OpenAI through Codex, if you choose to get answers in the notch;
+  - the pull request list from GitHub, every 5 minutes, if you add a repository;
+  - the domains you approve when you install a plugin.
 
 ## Known limits
 
 - Music control works with Spotify and Apple Music only.
+- On the other monitors Orbe shows the closed notch, the running activity and the alerts. The full panel opens on one monitor at a time.
 - The music visualizer is decorative. It does not read the real audio.
+- Headphone battery appears only when macOS reports it. Some models show only that they connected.
+- Each ChatGPT question in the notch is independent, and it does not appear in your ChatGPT history.
+- Pull request alerts work only with public repositories.
 - The Discord buttons send keyboard shortcuts and need the Accessibility permission. The real mute state is not shown.
 - The downloadable version is not notarized by Apple.
 
@@ -245,6 +279,24 @@ O Mac Orbe é um aplicativo nativo para macOS que transforma o recorte da câmer
 | **Arquivos** | Bandeja de arquivos, histórico da área de transferência (desligado até você ligar) e espelho da câmera |
 
 **E o Orbe?** Ele fica no canto do painel. Pisca, segue o cursor com os olhos, dança quando toca música e comemora quando um agente de código termina. Clique nele e ele pula.
+
+**Novidades da 0.3.0**
+
+- **Aviso de download:** o Orbe avisa quando um download termina.
+- **Pergunte ao ChatGPT no notch:** a resposta vem pelo Codex, a ferramenta oficial da OpenAI. É preciso ter o Codex instalado e com a conta conectada. Sem ele, o cartão copia a pergunta e abre o ChatGPT.
+- **Lembretes de água e de pausa:** o copinho foi ideia do Matheus Alcantara.
+- **Humor do Orbe:** ele fica com sono quando a bateria está fraca e sua quando o Mac está pesado.
+- **Fone Bluetooth:** um aviso quando ele conecta, com a bateria quando o macOS informa.
+- **Diminuir imagem e criar zip:** clique com o botão direito em um arquivo da bandeja. O resultado é um arquivo novo ao lado do original.
+- **Aviso de pull request:** para os repositórios públicos do GitHub que você cadastrar.
+- **Comandos demorados:** coloque `Scripts/orbe` na frente de um build ou teste e o Orbe avisa quando acabar.
+- **Dança no ritmo:** o Orbe acompanha as batidas do Spotify ou do Apple Music.
+- **Todos os monitores:** o notch e os avisos aparecem em todos os seus monitores ao mesmo tempo, e o painel abre naquele em que o cursor está. Em **Configurações > Telas** você escolhe, um por um, quais monitores recebem o Orbe.
+- **Configurações novas:** barra lateral com um ícone por página, um resumo em cada página e um desenho dos seus monitores na posição real. A janela pode ser redimensionada e vai para tela cheia.
+- **Editor do painel:** em **Configurações > Painel** você monta cada página: arrasta os widgets para trocar de lugar, muda o tamanho e adiciona novos pelo catálogo.
+- **Busca e backup:** procure qualquer ajuste pela barra lateral, e exporte ou importe suas configurações e páginas em um arquivo.
+
+Os avisos de download e de pull request, os lembretes e a dança no ritmo ficam desligados até você ligar em **Configurações > Widgets**.
 
 ## Instalar
 
@@ -339,19 +391,35 @@ Qualquer ferramenta pode mandar um evento para o Orbe. Ele escuta apenas no seu 
 ./Scripts/notch-event done "Compilação concluída" "Claude Code" "Meu projeto"
 ```
 
+Para um comando demorado, coloque `Scripts/orbe` na frente:
+
+```bash
+./Scripts/orbe npm run build
+```
+
 Para ligar o Claude Code pelos hooks oficiais, veja [`Documentation/AGENTES.md`](Documentation/AGENTES.md). A arquitetura e as medições estão em [`Documentation/MANUTENCAO.md`](Documentation/MANUTENCAO.md).
 
 ## Privacidade
 
 - Sem conta, sem servidor e sem telemetria.
 - Seus dados ficam em `~/Library/Application Support/Notch`.
-- As permissões de calendário, câmera e automação só são pedidas quando você liga o recurso.
+- As permissões de calendário, câmera, automação, pasta Downloads e áudio do sistema só são pedidas quando você usa o recurso que precisa delas.
+- O aviso de download olha só o nome, o tamanho e a marca de download dos arquivos da pasta Downloads, nunca o conteúdo.
+- Para dançar no ritmo, o Orbe ouve só o Spotify ou o Apple Music, e só com o painel aberto. Nada é gravado.
 - O histórico da área de transferência vem desligado e ignora conteúdo confidencial e gerenciadores de senhas.
-- A única conexão que o Mac Orbe faz por conta própria é a capa do álbum do Spotify, quando a música está ativa. Plugins que você instala só alcançam os domínios que você aprovou.
+- As conexões com a internet são só estas:
+  - a capa do álbum do Spotify, quando a música está ativa;
+  - a sua pergunta ao ChatGPT, enviada à OpenAI pelo Codex, se você escolher responder no notch;
+  - a lista de pull requests do GitHub, a cada 5 minutos, se você cadastrar um repositório;
+  - os domínios que você aprovar ao instalar um plugin.
 
 ## Limites conhecidos
 
 - O controle de música funciona só com Spotify e Apple Music, e o visualizador é decorativo.
+- Nos outros monitores o Orbe mostra o notch fechado, a atividade em andamento e os avisos. O painel completo abre em um monitor por vez.
+- A bateria do fone só aparece quando o macOS informa. Em alguns modelos, o aviso mostra só que ele conectou.
+- Cada pergunta ao ChatGPT no notch é independente da anterior e não aparece no histórico do ChatGPT.
+- O aviso de pull request funciona só com repositórios públicos.
 - Os botões do Discord enviam atalhos de teclado e pedem a permissão de Acessibilidade. O estado real do microfone não aparece.
 - A versão para baixar não é autenticada pela Apple.
 

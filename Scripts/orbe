@@ -1,0 +1,24 @@
+#!/bin/bash
+# Avisa o Mac Orbe quando um comando demorado termina (build, testes, deploy).
+# Uso: Scripts/orbe npm run build
+#      Scripts/orbe xcodebuild -scheme MeuApp build
+# O Orbe mostra "trabalhando" enquanto o comando roda e comemora (ou avisa do erro) quando ele acaba.
+# Só fala com o Mac Orbe neste Mac (127.0.0.1); nada sai para a internet.
+set -u
+[ $# -gt 0 ] || { echo "Uso: orbe <comando> [argumentos]"; exit 64; }
+PORT="${ORBE_PORT:-47821}"
+PROJECT="$(basename "$PWD")"
+SESSION="orbe-$$"
+esc() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' | tr '\n\t' '  ' | cut -c1-110; }
+send() {
+  curl -s -m 2 -o /dev/null -X POST "http://127.0.0.1:$PORT/event" -H 'Content-Type: application/json' \
+    -d "{\"source\":\"Terminal\",\"session\":\"$SESSION\",\"status\":\"$1\",\"title\":\"$(esc "$2")\",\"project\":\"$(esc "$PROJECT")\",\"path\":\"$(esc "$PWD")\"}" || true
+}
+send running "$*"
+START=$(date +%s)
+"$@"
+CODE=$?
+SECS=$(( $(date +%s) - START ))
+if [ $SECS -ge 60 ]; then TOOK="$((SECS / 60)) min $((SECS % 60)) s"; else TOOK="$SECS s"; fi
+if [ $CODE -eq 0 ]; then send done "Terminou em $TOOK: $1"; else send error "Falhou (código $CODE) depois de $TOOK: $1"; fi
+exit $CODE

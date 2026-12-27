@@ -53,7 +53,7 @@ enum FullscreenBehavior: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .hide: return "Esconder o notch"
-        case .noHover: return "Manter, sem abrir no hover"
+        case .noHover: return "Manter, sem abrir ao passar o mouse"
         case .normal: return "Funcionar normalmente"
         }
     }
@@ -75,11 +75,12 @@ final class AppSettings: ObservableObject {
     // Geral
     @Stored("showMenuBarIcon") var showMenuBarIcon = true
     @Stored("showInDock") var showInDock = false
-    @Stored("preferredScreen") var preferredScreen = "auto"
-    /// "follow": na tela onde o cursor está (padrão). "one": sempre na tela preferencial.
-    @Stored("screenMode") var screenMode = "follow"
-    /// Telas onde o notch não deve aparecer no modo "follow" (identificador estável).
+    /// "all": o notch aparece em todas as telas permitidas ao mesmo tempo. "follow": só na tela onde o cursor está.
+    @Stored("screenMode") var screenMode = "all"
+    /// Telas onde o notch não deve aparecer (identificador estável do monitor).
     @Stored("excludedScreens") var excludedScreens: [String] = []
+    /// Os avisos (download, bateria, agente terminou) também aparecem nos monitores que repetem o notch.
+    @Stored("mirrorAlerts") var mirrorAlerts = true
     @Stored("fullscreenBehavior") var fullscreenBehaviorRaw = FullscreenBehavior.noHover.rawValue
     @Stored("discreetMode") var discreetMode = false
     @Stored("pauseActivities") var pauseActivities = false
@@ -145,6 +146,20 @@ final class AppSettings: ObservableObject {
         "com.openai.chat", "com.openai.codex", "com.anthropic.claudefordesktop",
     ]
     @Stored("batteryAlerts") var batteryAlerts = true
+    // Avisos do Orbe
+    @Stored("downloadAlerts") var downloadAlerts = false
+    @Stored("waterReminders") var waterReminders = false
+    @Stored("waterInterval") var waterInterval = 60
+    @Stored("breakReminders") var breakReminders = false
+    @Stored("breakInterval") var breakInterval = 50
+    /// "ask" pergunta na primeira vez; "inline" responde no notch pelo Codex; "app" copia e abre o ChatGPT.
+    @Stored("chatMode") var chatMode = "ask"
+    @Stored("orbeMoods") var orbeMoods = true
+    /// O Orbe ouve o som do player para dançar no ritmo. Pede a permissão de áudio do sistema.
+    @Stored("danceToMusic") var danceToMusic = false
+    @Stored("headphoneAlerts") var headphoneAlerts = true
+    /// Repositórios do GitHub ("dono/nome") em que o Orbe avisa de pull request novo. Vazio = nenhuma consulta.
+    @Stored("watchedRepos") var watchedRepos: [String] = []
     @Stored("timerSound") var timerSound = true
     @Stored("gaugeStyle") var gaugeStyleRaw = GaugeStyle.ring.rawValue
     @Stored("menuBarIndicators") var menuBarIndicators: [String] = []
@@ -170,6 +185,8 @@ final class AppSettings: ObservableObject {
     }
 
     var accent: Color { NotchColors.accent(named: accentName) }
+    /// Cor de destaque para fundos com texto branco por cima (o destaque branco vira cinza).
+    var accentFill: Color { accentName == "white" ? Color(hex: 0x636366) : accent }
 
     /// Tema efetivo, respeitando "Reduzir transparência" do macOS.
     var effectiveTheme: NotchTheme {

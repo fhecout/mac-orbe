@@ -62,6 +62,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case "note": env.notes.create(); if let id = env.notes.selectedID { env.notes.update(id, text: arg) }
         case "drop": env.files.receive([NSItemProvider(object: URL(fileURLWithPath: arg) as NSURL)])
         case "music": env.music.connect()
+        case "download": env.downloads.announce(URL(fileURLWithPath: arg))
+        case "watch": env.downloads.start(force: true); return "watching=\(env.downloads.watching)"
+        case "water": env.wellbeing.remindWater()
+        case "break": env.wellbeing.remindBreak()
+        case "ask": env.chat.ask(arg)
+        case "chat": return "\(env.chat.phase) codex=\(env.chat.codexPath ?? "-")".replacingOccurrences(of: "\"", with: "'").replacingOccurrences(of: "\n", with: " ")
+        case "fone": env.headphones.announce(arg)
+        case "pr": env.pulls.announce(repo: "fhecout/mac-orbe", number: 2, title: arg, author: "contribuidor", link: URL(string: "https://github.com/fhecout/mac-orbe/pulls"))
+        case "prs": env.pulls.checkAll(); return env.pulls.status.description.replacingOccurrences(of: "\"", with: "'")
+        case "shrink": if let i = env.files.items.first(where: { $0.path == arg }) { env.files.shrink(i) }
+        case "zip": if let i = env.files.items.first(where: { $0.path == arg }) { env.files.zip(i) }
+        case "mood": OrbeState.shared.forced = ["sleepy": OrbeMood.sleepy, "hot": .hot, "dancing": .dancing][arg]
+        case "dance":
+            let v = arg.split(separator: ",").compactMap { Double($0) }
+            env.rhythm.simulate(energy: v.first ?? 0, bpm: v.count > 1 ? v[1] : 0)
+        case "rhythm": return "listening=\(env.rhythm.listening) silent=\(env.rhythm.silent) e=\(env.rhythm.energy) bpm=\(env.rhythm.bpm) beats=\(env.rhythm.beat)"
+        case "cheer": OrbeState.shared.cheer()
         case "mouse":
             // Simula o cursor: dx,dy em pontos a partir do centro do topo do notch (dy para baixo).
             let v = arg.split(separator: ",").compactMap { Double($0) }
@@ -71,29 +88,83 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case "sound":
             switch arg { case "close": SoundService.play(.close); case "done": SoundService.play(.done); default: SoundService.play(.open) }
         case "screens":
-            // Confere a escolha de tela com dois monitores de exemplo: notebook à esquerda, externo à direita.
+            // Confere a escolha de tela com três monitores de exemplo: externo, notebook, externo.
             let a = ScreenInfo(id: "A", name: "Notebook", frame: CGRect(x: 0, y: 0, width: 1710, height: 1107), hasNotch: true)
-            let b = ScreenInfo(id: "B", name: "Externo", frame: CGRect(x: 1710, y: 0, width: 2560, height: 1440), hasNotch: false)
-            let inA = CGPoint(x: 800, y: 500), inB = CGPoint(x: 2500, y: 700)
-            func p(_ mode: String, _ pref: String, _ ex: [String], _ c: CGPoint, _ cur: String?, _ list: [ScreenInfo] = [a, b]) -> String {
-                ScreenManager.pick(screens: list, mode: mode, preferred: pref, excluded: ex, main: "B", cursor: c, current: cur)?.id ?? "-"
+            let b = ScreenInfo(id: "B", name: "Direita", frame: CGRect(x: 1710, y: 0, width: 2560, height: 1440), hasNotch: false)
+            let c = ScreenInfo(id: "C", name: "Esquerda", frame: CGRect(x: -1920, y: 0, width: 1920, height: 1080), hasNotch: false)
+            let inA = CGPoint(x: 800, y: 500), inB = CGPoint(x: 2500, y: 700), inC = CGPoint(x: -500, y: 300)
+            let all = [a, b, c]
+            func p(_ ex: [String], _ cur: CGPoint, _ now: String?, _ list: [ScreenInfo], _ mode: String = "all") -> String {
+                let active = ScreenManager.pick(screens: list, excluded: ex, cursor: cur, current: now)?.id ?? "-"
+                let mirrors = ScreenManager.mirrors(screens: list, mode: mode, excluded: ex, active: active).map(\.id).joined()
+                return active + "+" + (mirrors.isEmpty ? "0" : mirrors)
             }
             let cases = [
-                "uma/auto=" + p("one", "auto", [], inB, "A"),
-                "uma/principal=" + p("one", "main", [], inA, "A"),
-                "uma/B=" + p("one", "B", [], inA, "A"),
-                "uma/B-desconectada=" + p("one", "B", [], inA, "A", [a]),
-                "segue/cursorA=" + p("follow", "auto", [], inA, "B"),
-                "segue/cursorB=" + p("follow", "auto", [], inB, "A"),
-                "segue/B-desligada=" + p("follow", "auto", ["B"], inB, "A"),
-                "segue/A-desligada=" + p("follow", "auto", ["A"], inA, "A"),
-                "segue/todas-desligadas=" + p("follow", "auto", ["A", "B"], inB, nil),
-                "segue/so-notebook=" + p("follow", "auto", ["A"], inA, "B", [a]),
+                "todas/cursorA=" + p([], inA, nil, all),
+                "todas/cursorB=" + p([], inB, "A", all),
+                "todas/cursorC=" + p([], inC, "B", all),
+                "C-desligada/cursorC=" + p(["C"], inC, "B", all),
+                "C-desligada/cursorA=" + p(["C"], inA, "B", all),
+                "so-B/cursorA=" + p(["A", "C"], inA, "A", all),
+                "tudo-desligado=" + p(["A", "B", "C"], inB, nil, all),
+                "segue/cursorB=" + p([], inB, "A", all, "follow"),
+                "segue/B-desligada=" + p(["B"], inB, "A", all, "follow"),
+                "B-desconectada=" + p([], inA, "B", [a, c]),
+                "um-monitor=" + p(["A"], inA, nil, [a]),
             ]
             let real = env.screens.connected.map { "\($0.name)[\($0.id.prefix(8))] notch=\($0.hasNotch)" }.joined(separator: ", ")
-            return cases.joined(separator: " ") + " | reais: " + real + " | em uso: " + env.screens.metrics.screenName + " segue=\(env.screens.followsCursor)"
+            return cases.joined(separator: " ") + " | reais: " + real + " | ativa: " + env.screens.metrics.screenName
+                + " repetidas=\(env.screens.mirrors.count)"
+        case "fakemirror": env.manager.debugMirror(arg != "0")
+        case "identify": ScreenIdentifier.shared.flash(accent: env.settings.accent)
+        case "settingsheight":
+            // Estica a janela de configurações para a página inteira caber em uma foto.
+            if let w = NSApp.windows.first(where: { $0.isVisible && $0.styleMask.contains(.miniaturizable) }) {
+                var f = w.frame
+                f.size.height = CGFloat(Double(arg) ?? 660)
+                w.setFrame(f, display: true)
+            }
+        case "export":
+            try? SettingsBackup.data(settings: env.settings, layout: env.layout).write(to: URL(fileURLWithPath: arg))
+        case "import":
+            guard let data = try? Data(contentsOf: URL(fileURLWithPath: arg)) else { return "sem arquivo" }
+            do { return "\(try SettingsBackup.apply(data, settings: env.settings, layout: env.layout)) aplicadas" }
+            catch { return (error as? LocalizedError)?.errorDescription ?? "erro" }
+        case "fullscreen":
+            NSApp.windows.first { $0.isVisible && $0.styleMask.contains(.miniaturizable) }?.toggleFullScreen(nil)
+        case "search": return SettingsSection.allCases.filter { $0.matches(arg) }.map(\.rawValue).joined(separator: ",")
+        case "layout":
+            // Mexe nas páginas como o editor faz: add=<tipo>, dup, right, left, del, cols=<n>, reset.
+            let parts = arg.split(separator: ":").map(String.init)
+            switch parts.first {
+            case "add":
+                if let kind = WidgetKind(rawValue: parts.last ?? ""), kind != .plugin {
+                    env.layout.add(WidgetInstance(kind: kind, size: kind.defaultSize))
+                }
+            case "dup": env.layout.duplicateCurrentPage()
+            case "right": env.layout.movePage(by: 1)
+            case "left": env.layout.movePage(by: -1)
+            case "del": env.layout.removeCurrentPage()
+            case "cols": env.layout.setColumns(Int(parts.last ?? "") ?? 12)
+            case "reset": env.layout.reset()
+            case "select": LayoutEditorPage.initialSelection = env.layout.currentPage.widgets.first?.id
+            default: break
+            }
+            return env.layout.pages.enumerated().map { "\($0.offset == env.layout.safeIndex ? "*" : "")\($0.element.name)[\($0.element.columnCount)]:" + $0.element.widgets.map(\.kind.rawValue).joined(separator: "+") }.joined(separator: " | ")
+        case "settingswin":
+            // Número da janela de configurações, para fotografar só ela.
+            return NSApp.windows.first { $0.isVisible && $0.styleMask.contains(.miniaturizable) }.map { "\($0.windowNumber)" } ?? "0"
+        case "fakescreens":
+            // Mostra três monitores de exemplo na página Telas (ou volta aos reais com 0).
+            ScreensSection.sample = arg == "0" ? nil : [
+                ScreenInfo(id: "sample-A", name: "Tela Retina Integrada", frame: CGRect(x: 0, y: 0, width: 1710, height: 1107), hasNotch: true),
+                ScreenInfo(id: "sample-B", name: "LG UltraFine", frame: CGRect(x: 1710, y: 0, width: 2560, height: 1440), hasNotch: false),
+                ScreenInfo(id: "sample-C", name: "DELL U2422H", frame: CGRect(x: -1080, y: -400, width: 1080, height: 1920), hasNotch: false),
+            ]
+            env.settings.objectWillChange.send()
         case "fps": FrameMeter.shared.start(in: env.manager.panel?.contentView)
         case "fpsread": return FrameMeter.shared.report()
+        case "uitest": return Self.exerciseControls(toggles: arg == "all")
         case "stats": return "\(env.manager.state.rawValue) mouse=\(env.manager.mouseEventCount) full=\(env.manager.isFullscreen) ignore=\(env.manager.panel?.ignoresMouseEvents ?? true)"
         default: break
         }
@@ -105,6 +176,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 #if DEBUG
+extension AppDelegate {
+    /// Aciona cada controle real da página aberta em Configurações, confere qual preferência mudou e devolve ao valor anterior.
+    static func exerciseControls(toggles: Bool) -> String {
+        guard let win = NSApp.windows.first(where: { $0.frameAutosaveName == "MacOrbeSettings" }), let root = win.contentView else { return "sem janela" }
+        var controls: [NSControl] = []
+        func walk(_ v: NSView) { if let c = v as? NSControl, c is NSSlider || c is NSSwitch || c is NSPopUpButton || c is NSSegmentedControl || (c as? NSButton)?.allowsMixedState == false && c is NSButton && toggles && (c as! NSButton).title.isEmpty == false && c.className.contains("Check") { controls.append(c) }; v.subviews.forEach(walk) }
+        walk(root)
+        let domain = Bundle.main.bundleIdentifier ?? ""
+        func snap() -> [String: String] { (UserDefaults.standard.persistentDomain(forName: domain) ?? [:]).mapValues { "\($0)" } }
+        func diff(_ a: [String: String], _ b: [String: String]) -> String { Set(a.keys).union(b.keys).filter { a[$0] != b[$0] && !$0.hasPrefix("NS") }.sorted().map { "\($0): \(a[$0] ?? "padrão") > \(b[$0] ?? "padrão")" }.joined(separator: ", ") }
+        var out: [String] = []
+        for c in controls where c.isEnabled {
+            let before = snap(); var what = ""
+            if let s = c as? NSSlider { let old = s.doubleValue; s.doubleValue = old < (s.minValue + s.maxValue) / 2 ? s.maxValue : s.minValue; s.sendAction(s.action, to: s.target); what = "deslizante \(old) > \(s.doubleValue)"
+                let d = diff(before, snap()); s.doubleValue = old; s.sendAction(s.action, to: s.target); out.append("\(what) | \(d.isEmpty ? "NADA MUDOU" : d) | volta: \(diff(before, snap()).isEmpty ? "ok" : "FICOU DIFERENTE")")
+            } else if let s = c as? NSSwitch { guard toggles else { continue }; s.performClick(nil); let d = diff(before, snap()); s.performClick(nil); out.append("chave | \(d.isEmpty ? "NADA MUDOU" : d) | volta: \(diff(before, snap()).isEmpty ? "ok" : "FICOU DIFERENTE")")
+            } else if let p = c as? NSPopUpButton { let old = p.indexOfSelectedItem, n = p.numberOfItems; guard n > 1 else { continue }; let alvo = (old + 1) % n; p.selectItem(at: alvo); if let i = p.selectedItem { _ = p.menu?.performActionForItem(at: p.indexOfSelectedItem); _ = i }; let d = diff(before, snap()); p.selectItem(at: old); _ = p.menu?.performActionForItem(at: old); out.append("menu \(p.itemTitles) | \(d.isEmpty ? "NADA MUDOU" : d) | volta: \(diff(before, snap()).isEmpty ? "ok" : "FICOU DIFERENTE")")
+            } else if let g = c as? NSSegmentedControl { let old = g.selectedSegment, n = g.segmentCount; guard n > 1 else { continue }; g.selectedSegment = (old + 1) % n; g.sendAction(g.action, to: g.target); let d = diff(before, snap()); g.selectedSegment = old; g.sendAction(g.action, to: g.target); out.append("segmentos \(n) | \(d.isEmpty ? "NADA MUDOU" : d) | volta: \(diff(before, snap()).isEmpty ? "ok" : "FICOU DIFERENTE")") }
+        }
+        return out.isEmpty ? "nenhum controle" : out.joined(separator: "\n")
+    }
+}
+
 /// Mede a regularidade dos quadros na thread principal durante uma animação.
 final class FrameMeter: NSObject {
     static let shared = FrameMeter()

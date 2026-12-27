@@ -5,6 +5,7 @@ struct ExpandedNotchView: View {
     @ObservedObject private var manager = AppEnvironment.shared.manager
     @ObservedObject private var layout = AppEnvironment.shared.layout
     @ObservedObject private var settings = AppEnvironment.shared.settings
+    @ObservedObject private var chat = AppEnvironment.shared.chat
     @Namespace private var nav
 
     var body: some View {
@@ -25,6 +26,15 @@ struct ExpandedNotchView: View {
                     .transition(.opacity)
             }
             Spacer(minLength: 0)
+        }
+        .overlay(alignment: .top) {
+            if chat.expanded, manager.state != .editing {
+                ChatAnswerSheet()
+                    .padding(.horizontal, NotchSpacing.panelInset)
+                    .padding(.top, manager.metrics.notchHeight + 6)
+                    .padding(.bottom, NotchSpacing.panelInset)
+                    .transition(.opacity.combined(with: .scale(scale: 0.97, anchor: .top)))
+            }
         }
         .overlay(alignment: .bottom) {
             if let toast = manager.toast {

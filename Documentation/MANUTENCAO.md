@@ -27,6 +27,7 @@ Notch/
 Pontos que explicam o comportamento:
 
 - **Janela**: um `NSPanel` sem borda, não ativador, acima da barra de menus, de tamanho fixo e transparente. O notch é desenhado dentro dele por `DynamicNotchShape`, cujos largura, altura e raios são animáveis juntos.
+- **Vários monitores**: o `ScreenManager` escolhe a tela ativa (a do cursor, entre as permitidas) e publica as outras em `mirrors`. O `NotchManager` mantém uma janela leve por tela repetida (`MirrorNotchView`), que desenha o notch fechado, a atividade e os avisos com as medidas daquela tela. Quando o cursor chega a outra tela com o notch fechado, a janela principal muda para ela. As telas desligadas ficam em `excludedScreens`, pelo identificador estável do monitor.
 - **Cliques atravessam**: `ignoresMouseEvents` fica ligado sempre que o cursor está fora da forma visível, então a parte transparente nunca bloqueia os menus nem os aplicativos atrás.
 - **Foco**: `becomesKeyOnlyIfNeeded` faz o painel só pegar o teclado quando um campo de texto é clicado. Ao fechar, o teclado volta para o aplicativo anterior.
 - **Estados**: `NotchState` tem dez casos. Só o `NotchManager` troca de estado, sempre dentro de uma mola interrompível. Abrir passa por `expanding` (forma cresce, conteúdo entra depois) e fechar por `collapsing` (conteúdo some, forma encolhe).
@@ -53,7 +54,7 @@ Todas as durações estão em `Motion/MotionTokens.swift` e todas as molas em `M
 
 ## Testar sem o mouse
 
-A compilação Debug aceita comandos em `http://127.0.0.1:47821/debug/<comando>` (`open`, `close`, `page=1`, `edit=1`, `timer=25`, `snapshot=/caminho.png`, `stats`). Eles não existem na versão Release.
+A compilação Debug aceita comandos em `http://127.0.0.1:47821/debug/<comando>` (`open`, `close`, `page=1`, `edit=1`, `timer=25`, `snapshot=/caminho.png`, `stats`, `screens` para conferir a escolha de tela com três monitores de exemplo, `fakescreens=1` e `fakemirror=1` para ver a página Telas e o notch repetido sem outro monitor). Eles não existem na versão Release.
 
 ## Medições (23/12/2026, neste Mac, com `ps` e `top`)
 

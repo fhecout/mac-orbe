@@ -134,6 +134,10 @@ struct ChatGPTCard: View {
     let size: WidgetSize
     @State private var question = ""
     @State private var confirmation: String?
+    /// Pergunta esperando a pessoa escolher onde quer a resposta (só na primeira vez).
+    @State private var pending: String?
+    @ObservedObject private var chat = AppEnvironment.shared.chat
+    @ObservedObject private var settings = AppEnvironment.shared.settings
     @FocusState private var focused: Bool
     static var bundle: String? { AppIdentity.firstInstalled(["com.openai.chat", "com.openai.codex"]) }
 
@@ -141,8 +145,25 @@ struct ChatGPTCard: View {
         AppCardScaffold(bundleID: Self.bundle, name: "ChatGPT", glow: .white, active: focused) {
             IconButton(symbol: "arrow.up.forward", size: 9, diameter: 18, tint: NotchColors.textSecondary, help: "Abrir o ChatGPT") { open() }
         } content: {
-            if Self.bundle == nil {
+            if Self.bundle == nil, !chat.available {
                 NotInstalled()
+            } else if let asked = pending {
+                HStack(spacing: 5) {
+                    PillButton(title: "Aqui", symbol: "sparkles", tint: Color.white.opacity(0.24)) {
+                        settings.chatMode = "inline"
+                        pending = nil
+                        chat.ask(asked)
+                    }
+                    .help("Responder dentro do Mac Orbe, pelo Codex com a sua conta do ChatGPT")
+                    PillButton(title: "No app") {
+                        settings.chatMode = "app"
+                        pending = nil
+                        handOff(asked)
+                    }
+                    .help("Copiar a pergunta e abrir o ChatGPT")
+                }
+                .frame(height: 26)
+                .transition(.opacity)
             } else {
                 HStack(spacing: 4) {
                     TextField(confirmation ?? "Pergunte alguma coisa", text: $question)
@@ -158,7 +179,7 @@ struct ChatGPTCard: View {
                         }
                         .buttonStyle(PressableStyle(scale: 0.85))
                         .transition(.scale(scale: 0.4).combined(with: .opacity))
-                        .help("Copiar a pergunta e abrir o ChatGPT")
+                        .help(chat.available && settings.chatMode == "inline" ? "Perguntar e ler a resposta aqui" : "Copiar a pergunta e abrir o ChatGPT")
                     }
                 }
                 .padding(.leading, 9).padding(.trailing, 5)
@@ -180,11 +201,18 @@ struct ChatGPTCard: View {
         if let id = Self.bundle { AppIdentity.open(bundleID: id) }
     }
 
-    /// O ChatGPT não oferece uma forma oficial de receber a pergunta de fora.
-    /// Então a pergunta vai para a área de transferência e o app abre: basta colar.
     private func send() {
         let text = question.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { open(); return }
+        guard chat.available, settings.chatMode != "app" else { handOff(text); return }
+        question = ""
+        focused = false
+        if settings.chatMode == "inline" { chat.ask(text) } else { withAnimation { pending = text } }
+    }
+
+    /// O app do ChatGPT não oferece uma forma oficial de receber a pergunta de fora.
+    /// Então a pergunta vai para a área de transferência e o app abre: basta colar.
+    private func handOff(_ text: String) {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
         question = ""

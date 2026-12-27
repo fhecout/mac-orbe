@@ -156,18 +156,22 @@ struct NotchContextMenu: View {
 struct CompactNotchView: View {
     @ObservedObject private var manager = AppEnvironment.shared.manager
     @ObservedObject private var activities = AppEnvironment.shared.activities
+    /// Medidas de outra tela, quando o notch é repetido nela.
+    var notchHeight: CGFloat?
+    var closedWidth: CGFloat?
 
     var body: some View {
         let side = NotchSpacing.compactSide
+        let height = notchHeight ?? manager.metrics.notchHeight
         HStack(spacing: 0) {
             if let a = activities.primary {
-                a.leading.frame(width: side - 8, height: manager.metrics.notchHeight - 8)
-                Spacer(minLength: manager.closedSize.width)
-                a.trailing.frame(width: side - 8, height: manager.metrics.notchHeight - 8)
+                a.leading.frame(width: side - 8, height: height - 8)
+                Spacer(minLength: closedWidth ?? manager.closedSize.width)
+                a.trailing.frame(width: side - 8, height: height - 8)
             }
         }
         .padding(.horizontal, 6)
-        .frame(height: manager.metrics.notchHeight)
+        .frame(height: height)
         .allowsHitTesting(false)
         .id(activities.primary?.id ?? "none")
     }
@@ -176,13 +180,17 @@ struct CompactNotchView: View {
 /// Aviso rápido (música trocou, bateria conectada, temporizador terminou, reunião próxima).
 struct ActivityView: View {
     let activity: TemporaryActivity
+    /// Altura do notch de outra tela, quando o aviso é repetido nela.
+    var notchHeight: CGFloat?
     @ObservedObject private var manager = AppEnvironment.shared.manager
 
     var body: some View {
         VStack(spacing: 0) {
-            Color.clear.frame(height: manager.metrics.notchHeight)
+            Color.clear.frame(height: notchHeight ?? manager.metrics.notchHeight)
             HStack(spacing: 10) {
-                if let icon = activity.icon {
+                if let art = activity.art {
+                    art
+                } else if let icon = activity.icon {
                     Image(nsImage: icon).resizable().aspectRatio(contentMode: .fit)
                         .frame(width: 36, height: 36)
                         .overlay(alignment: .bottomTrailing) {
@@ -263,5 +271,66 @@ struct DropZoneView: View {
             guard !manager.motion.reduceMotion else { return }
             withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) { pulse = true }
         }
+    }
+}
+
+/// Notch repetido em outro monitor: mostra o notch fechado, a atividade em andamento e os avisos.
+/// Não abre o painel. Quando o cursor chega a essa tela, o notch de verdade vem para ela.
+struct MirrorNotchView: View {
+    @ObservedObject var manager: NotchManager
+    let metrics: NotchMetrics
+    @ObservedObject private var settings = AppEnvironment.shared.settings
+    @ObservedObject private var activities = AppEnvironment.shared.activities
+
+    static let canvas = CGSize(width: 760, height: 180)
+
+    var body: some View {
+        let closed = CGSize(width: metrics.notchWidth + CGFloat(settings.closedExtraWidth), height: metrics.notchHeight)
+        let alert = manager.state == .temporaryActivity && settings.mirrorAlerts ? manager.temporary : nil
+        let compact = manager.baseState == .compact
+        let size: CGSize = alert != nil
+            ? CGSize(width: max(closed.width + 190, 380), height: closed.height + 62)
+            : CGSize(width: closed.width + (compact ? NotchSpacing.compactSide * 2 : 0), height: closed.height)
+        let radii: (top: CGFloat, bottom: CGFloat) = alert != nil
+            ? (10, min(CGFloat(settings.cornerRadius), 20)) : (6, compact ? 11 : 10)
+        let m = manager.motion
+        let shape = DynamicNotchShape(bodyWidth: size.width, bodyHeight: size.height,
+                                      topRadius: radii.top, bottomRadius: radii.bottom)
+
+        ZStack(alignment: .top) {
+            NotchBackground(theme: alert != nil ? settings.effectiveTheme : .black, blur: settings.blurIntensity,
+                            notchHeight: metrics.notchHeight, bodyHeight: size.height,
+                            ambient: settings.accent.opacity(0.45))
+                .animation(nil, value: alert != nil)
+            ZStack(alignment: .top) {
+                if let alert {
+                    ActivityView(activity: alert, notchHeight: metrics.notchHeight)
+                        .id(alert.id)
+                        .transition(.notchContent(m))
+                } else if compact {
+                    CompactNotchView(notchHeight: metrics.notchHeight, closedWidth: closed.width)
+                        .transition(.notchSide(m))
+                }
+            }
+            .frame(width: size.width, height: size.height, alignment: .top)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .clipShape(shape)
+        .overlay {
+            // O mesmo fio de luz do notch principal no tema "Borda de vidro".
+            if alert != nil, settings.effectiveTheme == .edge {
+                let h = MirrorNotchView.canvas.height
+                shape.stroke(LinearGradient(stops: [.init(color: .white.opacity(0), location: max(0, size.height - 90) / h),
+                                                    .init(color: .white.opacity(0.42), location: size.height / h)],
+                                            startPoint: .top, endPoint: .bottom), lineWidth: 1)
+                    .blendMode(.plusLighter)
+                    .transition(.opacity)
+            }
+        }
+        .animation(SpringPresets.activity(m), value: size)
+        .environment(\.colorScheme, .dark)
+        .tint(settings.accent)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }

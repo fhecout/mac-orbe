@@ -7,7 +7,7 @@ Um plugin acrescenta um widget ao Mac Orbe sem compilar nem reinstalar o aplicat
 1. Abra **Configurações > Plugins**.
 2. Escolha **Instalar de uma pasta…**, ou cole o endereço de um repositório público do GitHub, do GitLab ou do Bitbucket e clique em **Instalar do repositório**.
 3. Confira os domínios que ele pede e confirme.
-4. Adicione o widget pelo ícone de grade do painel, ou em Configurações > Widgets.
+4. Adicione o widget pelo ícone de grade do painel, ou em Configurações > Painel.
 
 O endereço pode ser a página do repositório (`https://github.com/dono/plugin`) ou um link para a pasta do plugin (`https://github.com/dono/plugin/tree/main/pasta`). Também aceito `git@github.com:dono/plugin.git`: o download é sempre por https, sem Git e sem SSH. O repositório precisa ser público e o arquivo baixado, ter no máximo 8 MB. Se houver mais de um plugin, o Orbe pergunta qual instalar. Nomes de branch com `/` não são aceitos; use a tag ou o commit.
 

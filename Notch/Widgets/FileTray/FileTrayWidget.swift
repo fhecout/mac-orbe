@@ -100,6 +100,9 @@ private struct TrayItemView: View {
                 Divider()
                 Button("Copiar arquivo") { files.copy(item) }.disabled(!available)
                 Button("Copiar caminho") { files.copyPath(item) }.disabled(!available)
+                Divider()
+                if files.isImage(item) { Button("Diminuir imagem") { files.shrink(item) }.disabled(!available) }
+                Button("Criar zip") { files.zip(item) }.disabled(!available)
             } else {
                 if item.kind == .link { Button("Abrir link") { files.open(item) } }
                 Button("Copiar") { files.copy(item) }

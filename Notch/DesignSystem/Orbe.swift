@@ -1,7 +1,13 @@
 import SwiftUI
 
 /// Jeito do Orbe naquele momento.
-enum OrbeMood: Equatable { case idle, happy, busy, dancing }
+enum OrbeMood: Equatable {
+    case idle, happy, busy, dancing
+    /// Bateria fraca: olhos pesados e um "z".
+    case sleepy
+    /// Mac pesado: uma gota de suor.
+    case hot
+}
 
 /// Corpo do Orbe: o próprio recorte da câmera, de topo reto e base redonda. Desenho original do projeto.
 struct OrbeBody: Shape {
@@ -32,6 +38,15 @@ struct OrbeFigure: View {
                     .offset(x: look.x * 5 * u, y: 20 * u + look.y * 4 * u)
             }
             .frame(width: width * (1 - 0.1 * stretch), height: height)
+            .overlay(alignment: .topTrailing) {
+                if mood == .sleepy {
+                    Text("z").font(.system(size: 34 * u, weight: .heavy, design: .rounded)).foregroundStyle(Color.white.opacity(0.85))
+                        .offset(x: 26 * u, y: -14 * u)
+                } else if mood == .hot {
+                    Image(systemName: "drop.fill").font(.system(size: 26 * u, weight: .bold)).foregroundStyle(Color(hex: 0x6FD3FF))
+                        .offset(x: 20 * u, y: 4 * u)
+                }
+            }
             HStack(spacing: 14 * u) {
                 Capsule().fill(color).frame(width: 18 * u, height: 15 * u)
                 Capsule().fill(color).frame(width: 18 * u, height: 15 * u)
@@ -55,7 +70,7 @@ struct OrbeFigure: View {
             }
         }
         .frame(width: s, height: s)
-        .scaleEffect(x: 1, y: blinking ? 0.1 : (mood == .busy ? 0.62 : 1))
+        .scaleEffect(x: 1, y: blinking ? 0.1 : (mood == .busy ? 0.62 : (mood == .sleepy ? 0.36 : 1)))
     }
 }
 
@@ -70,18 +85,77 @@ struct OrbeCorner: View {
     @ObservedObject private var manager = AppEnvironment.shared.manager
     @ObservedObject private var music = AppEnvironment.shared.music
     @ObservedObject private var agents = AppEnvironment.shared.agents
+    @ObservedObject private var system = AppEnvironment.shared.system
+    @ObservedObject private var orbe = OrbeState.shared
+    @ObservedObject private var settings = AppEnvironment.shared.settings
     @Environment(\.panelRevealed) private var revealed
     @State private var blinking = false
     @State private var hop = false
     @State private var beat = false
+    @State private var sampling = false
+    @ObservedObject private var rhythm = AppEnvironment.shared.rhythm
+    /// Pulo da batida, giro comemorativo e contagem de batidas da dança.
+    @State private var bounce = false
+    @State private var spin = 0.0
+    @State private var steps = 0
+
+    /// Agitação usada na dança: a da música quando o Orbe está ouvindo; senão, um meio-termo.
+    private var energy: Double { rhythm.listening && !rhythm.silent ? rhythm.energy : 0.45 }
+    private var style: (tilt: Double, hop: CGFloat, squash: CGFloat) {
+        switch energy {
+        case ..<0.3: return (4, 0, 0)
+        case ..<0.6: return (8, 3, 0.05)
+        default: return (13, 6, 0.12)
+        }
+    }
+
+    /// Um passo de dança: balança para o outro lado e, se a música pede, pula e estica.
+    private func step(every interval: Double) {
+        let s = style
+        steps += 1
+        withAnimation(.easeInOut(duration: min(0.9, max(0.18, interval * 0.85)))) { beat.toggle() }
+        if s.hop > 0 {
+            withAnimation(.spring(response: 0.14, dampingFraction: 0.55)) { bounce = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.11) {
+                withAnimation(.spring(response: 0.26, dampingFraction: 0.5)) { bounce = false }
+            }
+        }
+        // Música bem agitada: uma pirueta a cada 16 batidas.
+        if energy >= 0.6, steps % 16 == 0 {
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) { spin += 360 }
+        }
+    }
 
     private var mood: OrbeMood {
-        if hop { return .happy }
+        if let forced = orbe.forced { return forced }
+        if hop || orbe.cheering { return .happy }
+        // Com a dança no ritmo ligada, música tocando ganha de "ocupado".
+        if settings.danceToMusic, music.now?.isPlaying == true { return .dancing }
         if let s = agents.sessions.max(by: { $0.updated < $1.updated }) {
             if s.status == .done, Date().timeIntervalSince(s.updated) < 90 { return .happy }
             if s.status.isActive { return .busy }
         }
+        if settings.orbeMoods {
+            if system.metrics.cpu >= 0.85 { return .hot }
+            let b = system.battery
+            if b.hasBattery, !b.isPluggedIn, b.level <= 0.2 { return .sleepy }
+        }
         return music.now?.isPlaying == true ? .dancing : .idle
+    }
+
+    private var tip: String {
+        switch mood {
+        case .hot: return "Ufa, o Mac está pesado: processador em \(Int(system.metrics.cpu * 100))%"
+        case .sleepy: return "Que sono. A bateria está em \(Int(system.battery.level * 100))%"
+        default: return "Oi, eu sou o Orbe"
+        }
+    }
+
+    /// O uso do processador só é medido enquanto o painel está aberto.
+    private func sample(_ on: Bool) {
+        guard on != sampling else { return }
+        sampling = on
+        if on { system.beginViewing() } else { system.endViewing() }
     }
 
     var body: some View {
@@ -93,14 +167,19 @@ struct OrbeCorner: View {
         } label: {
             OrbeGaze(glow: manager.glow, mood: mood, blinking: blinking,
                      stretch: min(1, max(0, manager.pull / 90)), still: still)
-                .rotationEffect(.degrees(dancing ? (beat ? 7 : -7) : 0), anchor: .bottom)
-                .offset(y: hop ? -5 : 0)
+                .scaleEffect(x: dancing && bounce ? 1 - style.squash * 0.6 : 1, y: dancing && bounce ? 1 + style.squash : 1, anchor: .bottom)
+                .rotationEffect(.degrees(spin))
+                .rotationEffect(.degrees(dancing ? (beat ? style.tilt : -style.tilt) : 0), anchor: .bottom)
+                .offset(y: hop ? -5 : (dancing && bounce ? -style.hop : 0))
                 .frame(width: 34, height: 30)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help("Oi, eu sou o Orbe")
+        .help(tip)
         .accessibilityLabel("Orbe, sobre o Mac Orbe")
+        .onChange(of: revealed, initial: true) { _, now in sample(now && settings.orbeMoods) }
+        .onDisappear { sample(false) }
+        .onChange(of: orbe.cheering) { _, now in if now, revealed { jump() } }
         .task(id: revealed) {
             guard revealed, !still else { return }
             try? await Task.sleep(for: .seconds(0.35))
@@ -116,11 +195,23 @@ struct OrbeCorner: View {
             blinking = false
         }
         .task(id: dancing) {
+            rhythm.setActive(dancing, player: music.now?.player)
             while dancing, !Task.isCancelled {
-                withAnimation(.easeInOut(duration: 0.42)) { beat.toggle() }
-                try? await Task.sleep(for: .seconds(0.45))
+                let hearing = rhythm.listening && !rhythm.silent
+                // Com batidas de verdade chegando, quem marca o passo é a música (ver onChange abaixo).
+                if hearing, rhythm.bpm > 40 {
+                    try? await Task.sleep(for: .seconds(0.5))
+                    continue
+                }
+                let interval = hearing ? 1.1 : 0.5
+                step(every: interval)
+                try? await Task.sleep(for: .seconds(interval))
             }
         }
+        .onChange(of: rhythm.beat) {
+            if dancing, rhythm.bpm > 40 { step(every: 60 / rhythm.bpm) }
+        }
+        .onDisappear { rhythm.setActive(false, player: nil) }
     }
 
     private func jump() {

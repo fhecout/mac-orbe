@@ -27,6 +27,17 @@ POST http://127.0.0.1:47821/event
 ./Scripts/notch-event done "Implementação concluída." "Claude Code" "Meu projeto"
 ```
 
+## Build, testes e outros comandos demorados
+
+Coloque `Scripts/orbe` na frente do comando. O Orbe mostra que está trabalhando e avisa quando termina, com o tempo que levou, ou quando falha.
+
+```bash
+Scripts/orbe npm run build
+Scripts/orbe xcodebuild -scheme MeuApp build
+```
+
+O script só fala com o Mac Orbe neste Mac (127.0.0.1) e devolve o mesmo código de saída do comando.
+
 ## Claude Code (hooks oficiais)
 
 Para ligar, adicione os hooks em `~/.claude/settings.json`. Os eventos `UserPromptSubmit`, `PreToolUse`, `Notification`, `Stop` e `SessionEnd` chamam `Scripts/notch-claude-hook`, que traduz cada evento em uma linha curta:
