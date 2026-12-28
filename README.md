@@ -113,7 +113,7 @@ cd mac-orbe && make run
 
 Prefer not to use git? Click **Code > Download ZIP**, unzip it, open Terminal in the folder and run `make run`.
 
-`make run` builds the app, installs it in `~/Applications/Mac Orbe.app` and opens it. No `make`? `./Scripts/build.sh --install --open` does the same — the Makefile is only a thin wrapper over the scripts. The other common tasks are `make build`, `make dmg`, `make test` and `make clean`.
+`make run` builds the app, installs it in `~/Applications/Mac Orbe.app` and opens it. The other common tasks are `make build`, `make dmg`, `make test` and `make clean`.
 
 ## How to use it
 
@@ -339,7 +339,7 @@ cd mac-orbe && make run
 
 Não usa git? Clique em **Code > Download ZIP**, descompacte, abra o Terminal na pasta e rode `make run`.
 
-O `make run` compila, instala em `~/Applications/Mac Orbe.app` e abre. Sem `make`? `./Scripts/build.sh --install --open` faz o mesmo — o Makefile é só uma casca fina sobre os scripts. As outras tarefas comuns são `make build`, `make dmg`, `make test` e `make clean`.
+O `make run` compila, instala em `~/Applications/Mac Orbe.app` e abre. As outras tarefas comuns são `make build`, `make dmg`, `make test` e `make clean`.
 
 ## Como usar
 
