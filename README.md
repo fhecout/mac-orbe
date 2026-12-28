@@ -115,6 +115,8 @@ Prefer not to use git? Click **Code > Download ZIP**, unzip it, open Terminal in
 
 The script builds the app, installs it in `~/Applications/Mac Orbe.app` and opens it.
 
+Prefer `make`? `make run` does the same thing, and `make build`, `make dmg`, `make test` and `make clean` cover the other common tasks.
+
 ## How to use it
 
 - **Open:** move the cursor to the notch. Move it away and the panel closes. `Esc` also closes it.
@@ -340,6 +342,8 @@ cd mac-orbe && ./Scripts/build.sh --install --open
 Não usa git? Clique em **Code > Download ZIP**, descompacte, abra o Terminal na pasta e rode `./Scripts/build.sh --install --open`.
 
 O script compila, instala em `~/Applications/Mac Orbe.app` e abre.
+
+Prefere `make`? `make run` faz o mesmo, e `make build`, `make dmg`, `make test` e `make clean` cobrem as outras tarefas comuns.
 
 ## Como usar
 
