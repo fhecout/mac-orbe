@@ -486,7 +486,7 @@ private struct HotkeysSection: View {
             }
             Button("Restaurar atalhos padrão") { hotkeys.resetDefaults() }
         } footer: {
-            Text("Use pelo menos uma tecla modificadora (⌃, ⌥, ⇧ ou ⌘). Esc cancela a gravação.")
+            Text("Use pelo menos uma tecla modificadora (⌃, ⌥, ⇧ ou ⌘). Esc cancela a gravação. O atalho vale em todos os programas: enquanto o print usa ⇧⌘S, o \"Salvar como\" dos outros aplicativos não recebe essas teclas.")
         }
         .onDisappear { stopRecording() }
     }
@@ -528,6 +528,7 @@ private struct PrivacySection: View {
             permission("Calendário", PermissionManager.describe(PermissionManager.calendarStatus == .fullAccess,
                        undetermined: PermissionManager.calendarStatus == .notDetermined), .calendars)
             permission("Automação (música)", settings.musicAutomation ? "Em uso" : "Desligada", .automation)
+            permission("Gravação de Tela (print)", ScreenshotService.allowed ? "Permitida" : "Ainda não permitida", .screen)
             Text("Cada permissão só é pedida quando você liga o recurso. O notch básico funciona sem nenhuma.").font(.caption).foregroundStyle(.secondary)
         }
         Section("Área de transferência") {

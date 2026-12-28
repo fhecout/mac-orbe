@@ -164,6 +164,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             env.settings.objectWillChange.send()
         case "fps": FrameMeter.shared.start(in: env.manager.panel?.contentView)
         case "fpsread": return FrameMeter.shared.report()
+        case "palco": return env.screenshots.stage()
+        case "gesto": return env.screenshots.act(arg)
+        case "printreal": Task { @MainActor in NSLog("print: %@", await env.screenshots.measure()) }
         case "uitest": return Self.exerciseControls(toggles: arg == "all")
         case "stats": return "\(env.manager.state.rawValue) mouse=\(env.manager.mouseEventCount) full=\(env.manager.isFullscreen) ignore=\(env.manager.panel?.ignoresMouseEvents ?? true)"
         default: break

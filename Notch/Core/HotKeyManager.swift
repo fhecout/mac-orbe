@@ -2,7 +2,7 @@ import AppKit
 import Carbon.HIToolbox
 
 enum HotKeyAction: String, CaseIterable, Codable, Identifiable {
-    case toggle, music, calendar, tray, note, timer, pin
+    case toggle, music, calendar, tray, note, timer, pin, screenshot
     var id: String { rawValue }
 
     var title: String {
@@ -14,6 +14,7 @@ enum HotKeyAction: String, CaseIterable, Codable, Identifiable {
         case .note: return "Criar nota"
         case .timer: return "Iniciar temporizador"
         case .pin: return "Fixar painel"
+        case .screenshot: return "Tirar print da tela"
         }
     }
 
@@ -64,13 +65,21 @@ final class HotKeyManager: ObservableObject {
             .note: KeyCombo(keyCode: UInt32(kVK_ANSI_O), modifiers: m, label: "O"),
             .timer: KeyCombo(keyCode: UInt32(kVK_ANSI_T), modifiers: m, label: "T"),
             .pin: KeyCombo(keyCode: UInt32(kVK_ANSI_P), modifiers: m, label: "P"),
+            .screenshot: KeyCombo(keyCode: UInt32(kVK_ANSI_S), modifiers: UInt32(cmdKey | shiftKey), label: "S"),
         ]
     }()
+
+    private static let knownKey = "hotkeysKnown"
 
     init() {
         if let data = UserDefaults.standard.data(forKey: "hotkeys"),
            let saved = try? JSONDecoder().decode([String: KeyCombo].self, from: data) {
             for (k, v) in saved { if let a = HotKeyAction(rawValue: k) { combos[a] = v } }
+            // Ação que chegou numa atualização: ganha o atalho padrão uma vez, se ninguém estiver usando a combinação.
+            let known = Set(UserDefaults.standard.stringArray(forKey: Self.knownKey) ?? ["toggle", "music", "calendar", "tray", "note", "timer", "pin"])
+            for (action, combo) in HotKeyManager.defaults where !known.contains(action.rawValue) && combos[action] == nil {
+                if !combos.values.contains(where: { $0.keyCode == combo.keyCode && $0.modifiers == combo.modifiers }) { combos[action] = combo }
+            }
         } else {
             combos = HotKeyManager.defaults
         }
@@ -124,5 +133,6 @@ final class HotKeyManager: ObservableObject {
     private func persist() {
         let dict = Dictionary(uniqueKeysWithValues: combos.map { ($0.key.rawValue, $0.value) })
         UserDefaults.standard.set(try? JSONEncoder().encode(dict), forKey: "hotkeys")
+        UserDefaults.standard.set(HotKeyAction.allCases.map(\.rawValue), forKey: Self.knownKey)
     }
 }

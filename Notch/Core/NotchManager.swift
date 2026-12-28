@@ -68,7 +68,7 @@ final class NotchManager: ObservableObject {
         tracker.onMouse = { [weak self] loc, type in self?.handleMouse(loc, type) }
         tracker.onScroll = { [weak self] e in self?.handleScroll(e) ?? false }
         tracker.onEscape = { [weak self] in
-            guard let self, self.state.isOpenFamily else { return false }
+            guard let self, !self.suspended, self.state.isOpenFamily else { return false }
             self.close(force: true)
             return true
         }
@@ -527,11 +527,14 @@ final class NotchManager: ObservableObject {
         !(isFullscreen && settings.fullscreenBehavior != .normal)
     }
 
+    /// Ligado durante o print: o cursor está desenhando a área, não chamando o notch.
+    var suspended = false
+
     /// Contador de eventos de mouse recebidos, para diagnóstico.
     private(set) var mouseEventCount = 0
 
     private func handleMouse(_ loc: CGPoint, _ type: NSEvent.EventType) {
-        guard !prewarming else { return }
+        guard !prewarming, !suspended else { return }
         mouseEventCount &+= 1
         // Com mais de uma tela, o notch vai para a tela onde o cursor está. Só troca fechado,
         // para um painel aberto ou fixado não sumir da frente de quem está usando.

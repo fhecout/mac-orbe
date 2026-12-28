@@ -75,6 +75,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
 
         add(menu, m.state.isOpenFamily ? "Recolher notch" : "Abrir notch", #selector(toggle), key: "")
         add(menu, m.isPinned ? "Desafixar painel" : "Fixar painel", #selector(pin))
+        add(menu, "Tirar print da tela", #selector(screenshot))
         menu.addItem(.separator())
 
         let widgets = NSMenuItem(title: "Widgets", action: nil, keyEquivalent: "")
@@ -115,6 +116,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     }
 
     @objc private func toggle() { env.manager.toggle() }
+    @objc private func screenshot() { env.perform(.screenshot) }
     @objc private func pin() { env.manager.togglePin() }
     @objc private func edit() { env.manager.setEditing(true) }
     @objc private func discreet() { env.settings.discreetMode.toggle() }

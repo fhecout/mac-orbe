@@ -38,6 +38,9 @@ jobs:
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" Mac-Orbe.zip --repo "$GITHUB_REPOSITORY" --clobber
           else
+            # As novidades escritas à mão ficam em Documentation/versoes/<tag>.md. Sem o arquivo, o GitHub gera a lista.
+            NOTES="Documentation/versoes/$GITHUB_REF_NAME.md"
+            if [ -f "$NOTES" ]; then set -- --notes-file "$NOTES"; else set -- --generate-notes; fi
             gh release create "$GITHUB_REF_NAME" Mac-Orbe.zip --repo "$GITHUB_REPOSITORY" \
-              --title "Mac Orbe $GITHUB_REF_NAME" --generate-notes --verify-tag
+              --title "Mac Orbe $GITHUB_REF_NAME" "$@" --verify-tag
           fi

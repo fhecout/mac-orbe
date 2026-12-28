@@ -9,6 +9,7 @@ enum PermissionManager {
         case calendars = "Privacy_Calendars"
         case camera = "Privacy_Camera"
         case accessibility = "Privacy_Accessibility"
+        case screen = "Privacy_ScreenCapture"
         case loginItems = "LoginItems"
     }
 
