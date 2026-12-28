@@ -108,14 +108,12 @@ git clone https://github.com/fhecout/mac-orbe.git
 ```
 
 ```bash
-cd mac-orbe && ./Scripts/build.sh --install --open
+cd mac-orbe && make run
 ```
 
-Prefer not to use git? Click **Code > Download ZIP**, unzip it, open Terminal in the folder and run `./Scripts/build.sh --install --open`.
+Prefer not to use git? Click **Code > Download ZIP**, unzip it, open Terminal in the folder and run `make run`.
 
-The script builds the app, installs it in `~/Applications/Mac Orbe.app` and opens it.
-
-Prefer `make`? `make run` does the same thing, and `make build`, `make dmg`, `make test` and `make clean` cover the other common tasks.
+`make run` builds the app, installs it in `~/Applications/Mac Orbe.app` and opens it. No `make`? `./Scripts/build.sh --install --open` does the same — the Makefile is only a thin wrapper over the scripts. The other common tasks are `make build`, `make dmg`, `make test` and `make clean`.
 
 ## How to use it
 
@@ -245,7 +243,7 @@ To keep an eye on your Claude Code plan limits in the notch, turn on your accoun
 ## Contributing
 
 1. Fork the repository and create a branch.
-2. Make your change and check that `./Scripts/build.sh` ends with `BUILD SUCCEEDED`.
+2. Make your change and check that `make build` ends with `BUILD SUCCEEDED`.
 3. Open a pull request with a screenshot or a short video.
 
 Bugs and ideas are welcome in [Issues](https://github.com/fhecout/mac-orbe/issues). Made a different Orbe? Show it there too.
@@ -336,14 +334,12 @@ git clone https://github.com/fhecout/mac-orbe.git
 ```
 
 ```bash
-cd mac-orbe && ./Scripts/build.sh --install --open
+cd mac-orbe && make run
 ```
 
-Não usa git? Clique em **Code > Download ZIP**, descompacte, abra o Terminal na pasta e rode `./Scripts/build.sh --install --open`.
+Não usa git? Clique em **Code > Download ZIP**, descompacte, abra o Terminal na pasta e rode `make run`.
 
-O script compila, instala em `~/Applications/Mac Orbe.app` e abre.
-
-Prefere `make`? `make run` faz o mesmo, e `make build`, `make dmg`, `make test` e `make clean` cobrem as outras tarefas comuns.
+O `make run` compila, instala em `~/Applications/Mac Orbe.app` e abre. Sem `make`? `./Scripts/build.sh --install --open` faz o mesmo — o Makefile é só uma casca fina sobre os scripts. As outras tarefas comuns são `make build`, `make dmg`, `make test` e `make clean`.
 
 ## Como usar
 
@@ -439,7 +435,7 @@ Para ligar o Claude Code pelos hooks oficiais, veja [`Documentation/AGENTES.md`]
 
 ## Contribua
 
-Faça um fork, crie uma branch, confira se `./Scripts/build.sh` termina com `BUILD SUCCEEDED` e abra um pull request com uma imagem ou um vídeo curto. Erros, ideias e Orbes diferentes são bem-vindos nas [Issues](https://github.com/fhecout/mac-orbe/issues).
+Faça um fork, crie uma branch, confira se `make build` termina com `BUILD SUCCEEDED` e abra um pull request com uma imagem ou um vídeo curto. Erros, ideias e Orbes diferentes são bem-vindos nas [Issues](https://github.com/fhecout/mac-orbe/issues).
 
 ## Por que "Orbe"?
 
