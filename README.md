@@ -47,8 +47,32 @@ Mac Orbe is a native macOS app that turns the notch into a small control center:
 | **Focus** | Timer, battery, CPU, memory, coding agents and notes |
 | **Meeting** | Your talking points in large type, right below the camera, with auto-scroll |
 | **Files** | File tray, clipboard history (off until you turn it on) and camera mirror |
+| **Quick access** | Volume of each app, output and microphone; what is using the CPU and memory; who is using the internet, with ping and speed tests |
 
 **And Orbe?** He sits in the corner of the panel. He blinks, follows your cursor with his eyes, dances when music plays and celebrates when a coding agent finishes. Click him and he jumps.
+
+**New in 0.8.0**
+
+- **Sound, Performance and Network, one click away:** three buttons at the top of the open notch.
+  - **Sound:** a volume for each app, plus the output device and the microphone. The first time you change an app's volume, macOS asks for permission to use system audio.
+  - **Performance:** what is using the CPU and the memory, grouped by app.
+  - **Network:** who is using the internet right now, with ping and speed tests that only run when you click.
+- **Orbe looks:** in **Settings > Orbe** pick Original, DJ or Dev and a color. He shows up in the closed notch, naps after 2 idle minutes and follows your Mac Focus (System Settings > Focus > Focus Filters > Mac Orbe). Made by [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
+- **Usage percentage next to the ring:** the closed notch now shows the number (turn it off in **Settings > Widgets**). When the reading is old, ring and number turn grey and the widget says how long ago it was updated. Made by [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
+
+**New in 0.7.0**
+
+- **Codex, Antigravity and Grok usage in the notch:** besides Claude Code, the ring and the "Uso dos agentes" widget show how much of your plan you have used in these three tools. It is off by default: turn each one on in **Settings > Widgets**. Made by [Lucas Canto](https://github.com/eulucaslim).
+
+**New in 0.6.0**
+
+- **Claude Code usage in the notch:** a ring at the edge of the notch fills up as you use the 5-hour window of your plan, and the "Uso dos agentes" widget shows the 5-hour and weekly percentages with the renewal time. It is off by default: turn it on in **Settings > Widgets**. It works on paid plans, uses no network and reads no conversations. Made by [Lucas Canto](https://github.com/eulucaslim).
+- **Installer in `.dmg`:** open it and drag Mac Orbe to your Applications folder.
+
+**New in 0.5.0**
+
+- **Album cover with no setup:** with Spotify or Apple Music open, the cover, the song name and the controls show up in the panel right away. The first time, macOS asks if Mac Orbe can control the music app. To turn it off, go to **Settings > Widgets**. Made by [Lucas Canto](https://github.com/eulucaslim).
+- **New version alert:** turn it on in **Settings > General ("Geral") > Updates ("Atualizações")** and Orbe tells you in the notch when a new version is out, with a button that opens the download page. It never downloads or installs anything by itself, and it is off by default. Made by [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
 
 **New in 0.4.0**
 
@@ -83,9 +107,9 @@ You need a Mac with macOS 15 or later. A MacBook with a notch is ideal. On other
 
 ### Download the app
 
-1. Download `Mac-Orbe.zip` from the [latest release](https://github.com/fhecout/mac-orbe/releases/latest).
-2. Unzip it and move **Mac Orbe** to your Applications folder.
-3. Open it. macOS blocks it the first time, because the app is not notarized by Apple. Close the warning (do not move the app to the Trash).
+1. Download `Mac-Orbe.dmg` from the [latest release](https://github.com/fhecout/mac-orbe/releases/latest).
+2. Open it and drag **Mac Orbe** to the **Applications** folder.
+3. Open Mac Orbe from there. macOS blocks it the first time, because the app is not notarized by Apple. Close the warning (do not move the app to the Trash).
 4. Go to **System Settings > Privacy & Security**, scroll down to **Security** and click **Open Anyway**. Confirm with your password or Touch ID.
 
 You only need to do this once per version. Because the download has a local (ad-hoc) signature, macOS may ask for permissions such as calendar or camera again after an update.
@@ -213,19 +237,26 @@ The statuses are `running`, `processing`, `waiting`, `done` and `error`. For a l
 
 To connect Claude Code with its official hooks, see [`Documentation/AGENTES.md`](Documentation/AGENTES.md).
 
+To keep an eye on your Claude Code, Codex, Antigravity and Grok plan limits in the notch, turn them on in **Settings > Widgets > Agent usage ("Uso dos agentes")**.
+
 ## Privacy
 
 - No account, no server and no telemetry.
 - Your data stays in `~/Library/Application Support/Notch`.
-- Calendar, camera, automation, Downloads folder, system audio and screen recording (screenshots) permissions are requested only when you use the feature that needs them.
+- Calendar, camera, Downloads folder, system audio and screen recording (screenshots) permissions are requested only when you use the feature that needs them. Automation is requested the first time Spotify or Apple Music is detected, to show the album cover; you can turn it off in Settings.
 - Download alerts look only at the names, sizes and download mark of files in the Downloads folder, never at their contents.
 - To dance to the beat, Orbe listens only to Spotify or Apple Music, and only while the panel is open. Nothing is recorded.
+- To change the volume of one app, its sound passes through Orbe on the way to the speakers, only while that app is not at 100%. Nothing is recorded.
+- The network screen counts how much data each app uses, never what is in it, and only while it is open.
 - Clipboard history is off by default. Content marked as confidential, or coming from password managers, is ignored.
 - The only internet connections are:
   - the Spotify album cover, while music is on;
   - your question to ChatGPT, sent to OpenAI through Codex, if you choose to get answers in the notch;
   - the pull request list from GitHub, every 5 minutes, if you add a repository;
   - the domains you approve when you install a plugin.
+  - your plan usage, checked by the Codex, Antigravity or Grok tool itself every 15 minutes, only if you turn it on;
+  - the new version check on GitHub, only if you turn it on in Settings or ask for it;
+  - the ping (to 1.1.1.1) and the macOS speed test (Apple servers), only when you click Test.
 
 ## Known limits
 
@@ -278,8 +309,32 @@ O Mac Orbe é um aplicativo nativo para macOS que transforma o recorte da câmer
 | **Foco** | Timer, bateria, processador, memória, agentes de código e notas |
 | **Reunião** | Sua pauta em letra grande, logo abaixo da câmera, com rolagem automática |
 | **Arquivos** | Bandeja de arquivos, histórico da área de transferência (desligado até você ligar) e espelho da câmera |
+| **Acesso rápido** | Volume de cada app, da saída e do microfone; o que está usando o processador e a memória; quem está usando a internet, com teste de ping e de velocidade |
 
 **E o Orbe?** Ele fica no canto do painel. Pisca, segue o cursor com os olhos, dança quando toca música e comemora quando um agente de código termina. Clique nele e ele pula.
+
+**Novidades da 0.8.0**
+
+- **Som, Desempenho e Rede a um clique:** três botões no topo do notch aberto.
+  - **Som:** um volume para cada aplicativo, além da saída e do microfone. Na primeira vez que você muda o volume de um aplicativo, o macOS pede permissão para usar o áudio do sistema.
+  - **Desempenho:** o que está usando o processador e a memória, agrupado por aplicativo.
+  - **Rede:** quem está usando a internet agora, com testes de ping e de velocidade que só rodam quando você clica.
+- **Visuais do Orbe:** em **Configurações > Orbe** escolha entre Original, DJ e Dev e a cor. Ele aparece no notch fechado, tira uma soneca depois de 2 minutos sem uso e muda com o foco do Mac (Ajustes do Sistema > Foco > Filtros de foco > Mac Orbe). Feito por [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
+- **Porcentagem ao lado do anel:** o notch fechado agora mostra o número (dá para desligar em **Configurações > Widgets**). Quando a leitura está velha, o anel e o número ficam cinza e o widget diz há quanto tempo foi atualizado. Feito por [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
+
+**Novidades da 0.7.0**
+
+- **Uso do Codex, Antigravity e Grok no notch:** além do Claude Code, o anel e o widget "Uso dos agentes" mostram quanto do plano você já usou nessas três ferramentas. Vem desligado: ligue cada uma em **Configurações > Widgets**. Feito por [Lucas Canto](https://github.com/eulucaslim).
+
+**Novidades da 0.6.0**
+
+- **Uso do Claude Code no notch:** um anel na ponta do notch enche conforme você usa a janela de 5 horas do seu plano, e o widget "Uso dos agentes" mostra as porcentagens de 5 horas e da semana, com a hora da renovação. Vem desligado: ligue em **Configurações > Widgets**. Funciona nos planos pagos, não usa a rede e não lê conversas. Feito por [Lucas Canto](https://github.com/eulucaslim).
+- **Instalador em `.dmg`:** abra e arraste o Mac Orbe para a pasta Aplicativos.
+
+**Novidades da 0.5.0**
+
+- **Capa do álbum sem configurar nada:** com o Spotify ou o Apple Music aberto, a capa, o nome da música e os controles já aparecem no painel. Na primeira vez o macOS pergunta se o Mac Orbe pode controlar o aplicativo de música. Para desligar, vá em **Configurações > Widgets**. Feito por [Lucas Canto](https://github.com/eulucaslim).
+- **Aviso de versão nova:** ligue em **Configurações > Geral > Atualizações** e o Orbe avisa no notch quando sair uma versão nova, com um botão que abre a página de download. Ele não baixa nem instala nada sozinho e vem desligado. Feito por [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
 
 **Novidades da 0.4.0**
 
@@ -306,9 +361,9 @@ Você precisa de um Mac com macOS 15 ou mais novo. O ideal é um MacBook com not
 
 ### Baixar o aplicativo
 
-1. Baixe o `Mac-Orbe.zip` na [versão mais recente](https://github.com/fhecout/mac-orbe/releases/latest).
-2. Descompacte e mova o **Mac Orbe** para a pasta Aplicativos.
-3. Abra o aplicativo. O macOS bloqueia na primeira vez, porque ele não é autenticado pela Apple. Feche o aviso (não mova o aplicativo para o Lixo).
+1. Baixe o `Mac-Orbe.dmg` na [versão mais recente](https://github.com/fhecout/mac-orbe/releases/latest).
+2. Abra e arraste o **Mac Orbe** para a pasta **Applications** (Aplicativos).
+3. Abra o Mac Orbe por lá. O macOS bloqueia na primeira vez, porque ele não é autenticado pela Apple. Feche o aviso (não mova o aplicativo para o Lixo).
 4. Vá em **Ajustes do Sistema > Privacidade e Segurança**, desça até **Segurança** e clique em **Abrir Mesmo Assim**. Confirme com sua senha ou Touch ID.
 
 Isso só é necessário uma vez por versão. Como o download tem assinatura local (ad-hoc), o macOS pode pedir de novo permissões como calendário ou câmera depois de uma atualização.
@@ -399,21 +454,28 @@ Para um comando demorado, coloque `Scripts/orbe` na frente:
 ./Scripts/orbe npm run build
 ```
 
+Para acompanhar no notch o limite do seu plano no Claude Code, Codex, Antigravity e Grok, ligue cada um em **Configurações > Widgets > Uso dos agentes**.
+
 Para ligar o Claude Code pelos hooks oficiais, veja [`Documentation/AGENTES.md`](Documentation/AGENTES.md). A arquitetura e as medições estão em [`Documentation/MANUTENCAO.md`](Documentation/MANUTENCAO.md).
 
 ## Privacidade
 
 - Sem conta, sem servidor e sem telemetria.
 - Seus dados ficam em `~/Library/Application Support/Notch`.
-- As permissões de calendário, câmera, automação, pasta Downloads, áudio do sistema e gravação de tela (prints) só são pedidas quando você usa o recurso que precisa delas.
+- As permissões de calendário, câmera, pasta Downloads, áudio do sistema e gravação de tela (prints) só são pedidas quando você usa o recurso que precisa delas. A de automação é pedida na primeira vez que o Spotify ou o Apple Music é detectado, para mostrar a capa do álbum; dá para desligar nas Configurações.
 - O aviso de download olha só o nome, o tamanho e a marca de download dos arquivos da pasta Downloads, nunca o conteúdo.
 - Para dançar no ritmo, o Orbe ouve só o Spotify ou o Apple Music, e só com o painel aberto. Nada é gravado.
+- Para mudar o volume de um aplicativo, o som dele passa pelo Orbe a caminho do alto-falante, só enquanto esse aplicativo não está em 100%. Nada é gravado.
+- A tela de rede conta quantos dados cada aplicativo usa, nunca o conteúdo, e só enquanto está aberta.
 - O histórico da área de transferência vem desligado e ignora conteúdo confidencial e gerenciadores de senhas.
 - As conexões com a internet são só estas:
   - a capa do álbum do Spotify, quando a música está ativa;
   - a sua pergunta ao ChatGPT, enviada à OpenAI pelo Codex, se você escolher responder no notch;
   - a lista de pull requests do GitHub, a cada 5 minutos, se você cadastrar um repositório;
   - os domínios que você aprovar ao instalar um plugin.
+  - o uso do seu plano, consultado pela própria ferramenta do Codex, Antigravity ou Grok a cada 15 minutos, só se você ligar;
+  - a consulta de versão nova no GitHub, só se você ligar ou pedir nos Ajustes;
+  - o ping (para 1.1.1.1) e o teste de velocidade do macOS (servidores da Apple), só quando você clica em Testar.
 
 ## Limites conhecidos
 

@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum WidgetKind: String, Codable, CaseIterable, Identifiable {
-    case music, calendar, fileTray, clipboard, mirror, shortcuts, system, timer, notes, agents
+    case music, calendar, fileTray, clipboard, mirror, shortcuts, system, timer, notes, agents, usage
     case claude, chatgpt, whatsapp, discord, prompter
     /// Drawn by an installed plugin. `WidgetInstance.pluginID` says which one.
     case plugin
@@ -21,6 +21,7 @@ enum WidgetKind: String, Codable, CaseIterable, Identifiable {
         case .timer: return "Temporizador"
         case .notes: return "Notas"
         case .agents: return "Agentes de IA"
+        case .usage: return "Uso dos agentes"
         case .claude: return "Claude"
         case .chatgpt: return "ChatGPT"
         case .whatsapp: return "WhatsApp"
@@ -42,6 +43,7 @@ enum WidgetKind: String, Codable, CaseIterable, Identifiable {
         case .timer: return "timer"
         case .notes: return "note.text"
         case .agents: return "sparkles"
+        case .usage: return "gauge.with.dots.needle.67percent"
         case .claude: return "sparkle"
         case .chatgpt: return "bubble.left.and.text.bubble.right"
         case .whatsapp: return "phone.bubble"
@@ -64,6 +66,7 @@ enum WidgetKind: String, Codable, CaseIterable, Identifiable {
         case .timer: return [.compact, .small, .medium]
         case .notes: return [.medium, .large, .wide, .full]
         case .agents: return [.small, .medium, .large]
+        case .usage: return [.small, .large]
         case .claude, .chatgpt, .whatsapp, .discord: return [.small, .medium, .large]
         case .plugin: return WidgetSize.allCases
         }
@@ -71,7 +74,7 @@ enum WidgetKind: String, Codable, CaseIterable, Identifiable {
 
     var defaultSize: WidgetSize {
         switch self {
-        case .music, .calendar, .clipboard, .notes: return .large
+        case .music, .calendar, .clipboard, .notes, .usage: return .large
         case .fileTray, .shortcuts, .prompter: return .full
         case .mirror, .claude, .chatgpt, .whatsapp, .discord: return .small
         default: return .medium

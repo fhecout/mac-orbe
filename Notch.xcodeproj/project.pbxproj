@@ -174,7 +174,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "O Mac Orbe usa a automação para mostrar e controlar a música do Apple Music e do Spotify.";
-				INFOPLIST_KEY_NSAudioCaptureUsageDescription = "O Mac Orbe ouve o som do player de música só para o Orbe dançar no ritmo. Nada é gravado.";
+				INFOPLIST_KEY_NSAudioCaptureUsageDescription = "O Mac Orbe usa o som dos aplicativos para ajustar o volume de cada um e para o Orbe dançar no ritmo da música. Nada é gravado.";
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "O Mac Orbe mostra seus próximos compromissos e permite criar eventos.";
 				INFOPLIST_KEY_NSDownloadsFolderUsageDescription = "O Mac Orbe olha a pasta Downloads apenas para avisar quando um download termina.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "O Mac Orbe usa a câmera apenas para o espelho, quando você o ativa. Nada é gravado.";
@@ -184,7 +184,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.4.0;
+				MARKETING_VERSION = 0.8.0;
 				PRODUCT_BUNDLE_IDENTIFIER = local.felipe.notch;
 				PRODUCT_MODULE_NAME = Notch;
 				PRODUCT_NAME = "Mac Orbe";
@@ -207,7 +207,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSAppleEventsUsageDescription = "O Mac Orbe usa a automação para mostrar e controlar a música do Apple Music e do Spotify.";
-				INFOPLIST_KEY_NSAudioCaptureUsageDescription = "O Mac Orbe ouve o som do player de música só para o Orbe dançar no ritmo. Nada é gravado.";
+				INFOPLIST_KEY_NSAudioCaptureUsageDescription = "O Mac Orbe usa o som dos aplicativos para ajustar o volume de cada um e para o Orbe dançar no ritmo da música. Nada é gravado.";
 				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "O Mac Orbe mostra seus próximos compromissos e permite criar eventos.";
 				INFOPLIST_KEY_NSDownloadsFolderUsageDescription = "O Mac Orbe olha a pasta Downloads apenas para avisar quando um download termina.";
 				INFOPLIST_KEY_NSCameraUsageDescription = "O Mac Orbe usa a câmera apenas para o espelho, quando você o ativa. Nada é gravado.";
@@ -217,7 +217,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.4.0;
+				MARKETING_VERSION = 0.8.0;
 				PRODUCT_BUNDLE_IDENTIFIER = local.felipe.notch;
 				PRODUCT_MODULE_NAME = Notch;
 				PRODUCT_NAME = "Mac Orbe";

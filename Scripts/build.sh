@@ -1,12 +1,14 @@
 #!/bin/bash
 # Compila o Mac Orbe em Release. Uso: Scripts/build.sh [--install] [--open]
+# VERSION=1.2.3 Scripts/build.sh grava essa versão no app (o workflow usa a da tag).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$(pwd)"
 BUNDLE_ID="local.felipe.notch"
 
 echo "Compilando Mac Orbe (Release)..."
-xcodebuild -project Notch.xcodeproj -target Notch -configuration Release SYMROOT="$ROOT/build" build \
+xcodebuild -project Notch.xcodeproj -target Notch -configuration Release SYMROOT="$ROOT/build" \
+  ${VERSION:+MARKETING_VERSION="$VERSION"} build \
   | grep -E "error|warning: unused|BUILD" || true
 APP="$ROOT/build/Release/Mac Orbe.app"
 [ -d "$APP" ] || { echo "A compilação falhou."; exit 1; }

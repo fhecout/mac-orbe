@@ -15,6 +15,7 @@ extension WidgetKind {
         case .timer: return NotchColors.orange
         case .notes: return Color(hex: 0xB8860B)
         case .agents: return NotchColors.purple
+        case .usage: return NotchColors.claude
         case .claude: return NotchColors.claude
         case .chatgpt: return Color(hex: 0x10A37F)
         case .whatsapp: return Color(hex: 0x1FA855)
@@ -37,6 +38,7 @@ extension WidgetKind {
         case .timer: return "Pomodoro e contagem regressiva."
         case .notes: return "Anotações rápidas."
         case .agents: return "O que os agentes de código estão fazendo."
+        case .usage: return "Quanto do limite dos seus agentes de código você já usou."
         case .claude: return "Atalho para o Claude."
         case .chatgpt: return "Atalho e perguntas para o ChatGPT."
         case .whatsapp: return "Atalho para o WhatsApp."

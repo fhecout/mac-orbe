@@ -48,6 +48,10 @@ struct SystemWidget: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .contentShape(Rectangle())
+        .onTapGesture { AppEnvironment.shared.manager.showCentral(.performance) }
+        .help("Ver o que está usando o processador e a memória")
+        .accessibilityAddTraits(.isButton)
         .onAppear { system.beginViewing() }
         .onDisappear { system.endViewing() }
     }

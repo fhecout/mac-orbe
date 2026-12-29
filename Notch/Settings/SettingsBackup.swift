@@ -26,9 +26,16 @@ enum SettingsBackup {
         Mirror(reflecting: settings).children.compactMap { ($0.value as? AnyStored)?.key }
     }
 
+    /// Ligar uma conta muda o settings.json dela, e ligar um agente usa a internet: a escolha não viaja para outro Mac.
+    private static let localKeys: Set<String> = ["usageAccounts", "usageAgents"]
+
+    private static func portableKeys(of settings: AppSettings) -> [String] {
+        keys(of: settings).filter { !localKeys.contains($0) }
+    }
+
     static func data(settings: AppSettings, layout: LayoutStore) throws -> Data {
         var values: [String: Any] = [:]
-        for key in keys(of: settings) {
+        for key in portableKeys(of: settings) {
             if let v = UserDefaults.standard.object(forKey: key) { values[key] = v }
         }
         let pages = try JSONSerialization.jsonObject(with: JSONEncoder().encode(layout.pages))
@@ -42,7 +49,7 @@ enum SettingsBackup {
     static func apply(_ data: Data, settings: AppSettings, layout: LayoutStore) throws -> Int {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw Failure.unreadable }
         guard root["app"] as? String == "Mac Orbe", let values = root["settings"] as? [String: Any] else { throw Failure.notBackup }
-        let known = Set(keys(of: settings))
+        let known = Set(portableKeys(of: settings))
         var applied = 0
         settings.objectWillChange.send()
         for (key, value) in values where known.contains(key) {
@@ -55,6 +62,7 @@ enum SettingsBackup {
             layout.currentIndex = 0
         }
         AppEnvironment.shared.applyDockPolicy()
+        AppEnvironment.shared.updates.start()
         return applied
     }
 
@@ -64,6 +72,8 @@ enum SettingsBackup {
         for key in keys(of: settings) { UserDefaults.standard.removeObject(forKey: key) }
         layout.reset()
         AppEnvironment.shared.applyDockPolicy()
+        AppEnvironment.shared.updates.start()
+        AppEnvironment.shared.usage.sync()
     }
 }
 
@@ -90,7 +100,7 @@ struct BackupSection: View {
         } header: {
             Text("Backup das configurações")
         } footer: {
-            Text("O arquivo guarda as preferências e as páginas de widgets, para levar a outro Mac ou voltar atrás depois de mexer. Não inclui notas, arquivos da bandeja, histórico copiado nem atalhos de teclado.")
+            Text("O arquivo guarda as preferências e as páginas de widgets, para levar a outro Mac ou voltar atrás depois de mexer. Não inclui notas, arquivos da bandeja, histórico copiado, atalhos de teclado nem os agentes ligados em Uso dos agentes.")
         }
         .confirmationDialog("Restaurar todas as configurações ao padrão?", isPresented: $confirmRestore) {
             Button("Restaurar padrão", role: .destructive) {

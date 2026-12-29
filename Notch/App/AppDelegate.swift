@@ -49,6 +49,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case "open": env.manager.open(pin: true)
         case "close": env.manager.close(force: true)
         case "toggle": env.manager.toggle()
+        case "central": if let t = CentralTab(rawValue: arg) { env.manager.showCentral(t) }
+        case "mixer":
+            // mixer, mixer=vol:<app>:0.5, mixer=mute:<app>, mixer=out:0.4, mixer=in:0.6, mixer=reset
+            let v = arg.split(separator: ":").map(String.init)
+            let id = v.count > 1 ? env.mixer.apps.first { $0.owner.name == v[1] }?.id : nil
+            switch v.first {
+            case "vol": if let id, let x = Double(v.last ?? "") { env.mixer.setVolume(x, app: id) }
+            case "mute": if let id { env.mixer.toggleMute(app: id) }
+            case "out": env.mixer.setVolume(Double(v.last ?? "") ?? 0.5, input: false)
+            case "in": env.mixer.setVolume(Double(v.last ?? "") ?? 0.5, input: true)
+            case "reset": env.mixer.resetApps()
+            default: break
+            }
+            return env.mixer.report
+        case "memoria": PerformancePanel.start = (.memory, env.processes.groups.first { $0.owner.name == arg }?.id)
+        case "processos":
+            return env.processes.groups.sorted { $0.cpu > $1.cpu }.prefix(8).map { String(format: "%@ %.1f%% %.0fMB", $0.owner.name, $0.cpu * 100, $0.memory / 1e6) }.joined(separator: " | ")
+        case "rede":
+            if arg == "ping" { env.network.runPing() }
+            if arg == "velocidade" { env.network.runSpeed() }
+            return "\(env.network.ping) \(env.network.speed) " + env.network.groups.map { String(format: "%@ %.0f/%.0f", $0.owner.name, $0.down, $0.up) }.joined(separator: " | ")
         case "page": env.manager.selectPage(Int(arg) ?? 0)
         case "edit": env.manager.setEditing(arg != "0")
         case "snapshot": snapshot(to: arg)
@@ -78,6 +99,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let v = arg.split(separator: ",").compactMap { Double($0) }
             env.rhythm.simulate(energy: v.first ?? 0, bpm: v.count > 1 ? v[1] : 0)
         case "rhythm": return "listening=\(env.rhythm.listening) silent=\(env.rhythm.silent) e=\(env.rhythm.energy) bpm=\(env.rhythm.bpm) beats=\(env.rhythm.beat)"
+        case "uso":
+            let isOn = env.usage.visible.contains { $0.id == arg }
+            if let account = env.usage.accounts.first(where: { $0.id == arg }) { env.usage.setEnabled(account, !isOn) }
+            if let agent = UsageAgent(rawValue: arg) { env.usage.setEnabled(agent, !isOn) }
+            return env.usage.visible.map { source in
+                let windows = env.usage.kinds(of: source).map { "\($0.title) \(env.usage.window(source, $0)?.text ?? "-")" }.joined(separator: "/")
+                return source.id + "=" + windows + (env.usage.errors[source.id].map { " (\($0))" } ?? "")
+            }.joined(separator: " | ")
+        case "visual": env.settings.orbeLookRaw = arg
+        case "foco": OrbeState.shared.focus = OrbeMode(rawValue: arg) ?? .none
         case "cheer": OrbeState.shared.cheer()
         case "mouse":
             // Simula o cursor: dx,dy em pontos a partir do centro do topo do notch (dy para baixo).
@@ -174,6 +205,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return env.manager.state.rawValue
     }
     #endif
+
+    func applicationWillTerminate(_ notification: Notification) {
+        AppEnvironment.shared.mixer.shutdown()
+        AppEnvironment.shared.network.shutdown()
+    }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 }

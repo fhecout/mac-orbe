@@ -3,7 +3,7 @@ import AppKit
 import EventKit
 
 enum SettingsSection: String, CaseIterable, Identifiable {
-    case general, screens, layout, appearance, interactions, animations, widgets, plugins, hotkeys, privacy, performance, about
+    case general, screens, layout, appearance, orbe, interactions, animations, widgets, plugins, hotkeys, privacy, performance, about
     var id: String { rawValue }
 
     var title: String {
@@ -12,6 +12,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .screens: return "Telas"
         case .layout: return "Painel"
         case .appearance: return "Aparência"
+        case .orbe: return "Orbe"
         case .interactions: return "Interações"
         case .animations: return "Animações"
         case .widgets: return "Widgets"
@@ -29,6 +30,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .screens: return "display.2"
         case .layout: return "rectangle.3.group"
         case .appearance: return "paintbrush"
+        case .orbe: return "face.smiling"
         case .interactions: return "cursorarrow.motionlines"
         case .animations: return "wand.and.stars"
         case .widgets: return "square.grid.2x2"
@@ -90,6 +92,7 @@ struct SettingsView: View {
                         case .screens: ScreensSection()
                         case .layout: EmptyView()
                         case .appearance: AppearanceSection()
+                        case .orbe: OrbeSection()
                         case .interactions: InteractionsSection()
                         case .animations: AnimationsSection()
                         case .widgets: WidgetsSection()
@@ -196,6 +199,7 @@ struct NotchLivePreview: View {
 private struct GeneralSection: View {
     @ObservedObject private var settings = AppEnvironment.shared.settings
     @ObservedObject private var screens = AppEnvironment.shared.screens
+    @ObservedObject private var updates = AppEnvironment.shared.updates
     @State private var launch = AppEnvironment.shared.launchAtLogin
     @State private var launchError = false
 
@@ -225,6 +229,21 @@ private struct GeneralSection: View {
             Toggle("Pausar avisos temporários", isOn: bind(\.pauseActivities))
             LabeledContent("Idioma", value: "Português (Brasil)")
         }
+        Section("Atualizações") {
+            Toggle("Avisar quando houver versão nova", isOn: Binding(get: { settings.checkForUpdates }, set: {
+                settings.checkForUpdates = $0
+                updates.start()
+            }))
+            LabeledContent(updateStatus) {
+                if let release = updates.available {
+                    Link("Baixar", destination: release.url)
+                } else {
+                    Button("Verificar agora") { updates.check() }.disabled(updates.status == .checking)
+                }
+            }
+            Text("Desligado, o Mac Orbe não consulta nada sozinho. Ligado, pergunta ao GitHub qual é a última versão ao abrir e uma vez por dia. Nada é baixado nem instalado.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
         Section("Indicadores na barra de menus") {
             ForEach([("timer", "Temporizador"), ("battery", "Bateria"), ("music", "Música")], id: \.0) { key, title in
                 Toggle(title, isOn: Binding(
@@ -239,6 +258,18 @@ private struct GeneralSection: View {
                 .font(.caption).foregroundStyle(.secondary)
         }
         BackupSection()
+    }
+}
+
+private extension GeneralSection {
+    var updateStatus: String {
+        switch updates.status {
+        case .idle: return "Versão \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?")"
+        case .checking: return "Verificando…"
+        case .upToDate: return "Você está na versão mais recente"
+        case .failed: return "Não foi possível verificar"
+        case .available(let release): return "Versão \(release.version) disponível"
+        }
     }
 }
 
@@ -282,6 +313,70 @@ private struct AppearanceSection: View {
             }
             .pickerStyle(.segmented)
         }
+    }
+}
+
+private struct OrbeSection: View {
+    @ObservedObject private var settings = AppEnvironment.shared.settings
+    @State private var preview = OrbeMode.none
+
+    var body: some View {
+        Section("Visual") {
+            Picker("Prévia", selection: $preview) {
+                ForEach(OrbeMode.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            HStack(spacing: 12) {
+                ForEach(OrbeLook.allCases) { card($0) }
+            }
+            LabeledContent("Cor do visual escolhido") {
+                HStack(spacing: 8) {
+                    Button("Original") { settings.orbeColor = 0 }.disabled(settings.orbeColor == 0)
+                    ForEach(OrbePalette.choices, id: \.hex) { choice in
+                        Button {
+                            settings.orbeColor = choice.hex
+                        } label: {
+                            Circle().fill(Color(hex: UInt32(choice.hex))).frame(width: 18, height: 18)
+                                .overlay(Circle().strokeBorder(Color.primary, lineWidth: settings.orbeColor == choice.hex ? 2 : 0).padding(-3))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(choice.name)
+                    }
+                }
+            }
+            Toggle("Mostrar o Orbe no notch fechado", isOn: Binding(
+                get: { settings.orbeInNotch },
+                set: {
+                    settings.orbeInNotch = $0
+                    AppEnvironment.shared.manager.refreshBaseState()
+                    AppEnvironment.shared.manager.objectWillChange.send()
+                }))
+        }
+        Section("Modos") {
+            Text("Depois de 2 minutos sem mexer no Mac, o Orbe tira uma soneca.")
+            Text("Para ele mudar com o foco: Ajustes do Sistema > Foco > escolha o foco > Filtros de foco > Adicionar > Mac Orbe, e escolha o modo.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+    }
+
+    private func card(_ look: OrbeLook) -> some View {
+        let chosen = settings.orbeLook == look
+        return Button {
+            settings.orbeLook = look
+            settings.orbeColor = 0
+        } label: {
+            VStack(spacing: 8) {
+                OrbeFigure(width: 54, style: OrbeStyle(look: look, colorHex: chosen ? settings.orbeColor : 0, mode: preview, mood: .idle))
+                    .frame(height: 64, alignment: .bottom)
+                Text(look.title).foregroundStyle(.white)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.black))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(chosen ? settings.accent : Color.clear, lineWidth: 2))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 }
 
@@ -347,6 +442,7 @@ private struct WidgetsSection: View {
     @ObservedObject private var chat = AppEnvironment.shared.chat
     @ObservedObject private var pulls = AppEnvironment.shared.pulls
     @ObservedObject private var rhythm = AppEnvironment.shared.rhythm
+    @ObservedObject private var usage = AppEnvironment.shared.usage
     @State private var newRepo = ""
 
     var body: some View {
@@ -422,6 +518,31 @@ private struct WidgetsSection: View {
             Toggle("Humor do Orbe (sono com bateria fraca, suor com o Mac pesado)", isOn: bind(\.orbeMoods))
             Toggle("Avisar quando um fone Bluetooth conectar", isOn: bind(\.headphoneAlerts))
         }
+        Section("Uso dos agentes") {
+            ForEach(usage.accounts) { account in
+                Toggle(isOn: Binding(get: { settings.usageAccounts.contains(account.id) }, set: { usage.setEnabled(account, $0) })) {
+                    Text("Claude Code (\(account.label))")
+                    Text(usage.errors[account.id] ?? "~/\(account.folder.lastPathComponent)")
+                }
+            }
+            Toggle("Mostrar a porcentagem ao lado do anel", isOn: bind(\.usagePercent))
+            if usage.accounts.isEmpty { Text("Não encontrei o Claude Code neste Mac.").foregroundStyle(.secondary) }
+            ForEach(UsageAgent.allCases) { agent in
+                let isMissing = usage.missingAgents.contains(agent)
+                Toggle(isOn: Binding(get: { usage.isEnabled(agent) && !isMissing }, set: { usage.setEnabled(agent, $0) })) {
+                    Text(agent.name)
+                    Text(isMissing ? "Não encontrado neste Mac" : usage.errors[agent.id] ?? "Consulta \(agent.company) com o login do \(agent.name)")
+                }
+                .disabled(isMissing)
+            }
+            Text("O anel no notch enche conforme a janela mais curta do plano: 5 horas, quando existe, ou a semana. Para ver as porcentagens, adicione o widget Uso dos agentes em Painel.")
+                .font(.caption).foregroundStyle(.secondary)
+            Text("Claude Code: ligar uma conta acrescenta o Mac Orbe à status line no settings.json dela; a que você já usa continua funcionando, e uma cópia do arquivo fica ao lado. O número atualiza enquanto você usa o Claude Code, em planos pagos.")
+                .font(.caption).foregroundStyle(.secondary)
+            Text("Codex, Antigravity e Grok: o Mac Orbe executa o comando de cada um a cada 15 minutos e ao abrir o painel. A própria ferramenta faz a consulta pela internet. O Mac Orbe não lê o seu login nem muda as configurações delas.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        .onAppear { usage.locateAgents() }
         Section("Código") {
             ForEach(settings.watchedRepos, id: \.self) { repo in
                 HStack {
@@ -588,7 +709,7 @@ private struct PrivacySection: View {
                 } message: {
                     Text("Seus arquivos originais não são tocados. Esta ação não pode ser desfeita.")
                 }
-            Text("Sem telemetria, sem conta, sem servidor. As conexões de rede são só estas: a capa do álbum do Spotify, quando a música está ativa; a pergunta ao ChatGPT, quando você escolhe responder aqui; a lista de pull requests no GitHub, se você cadastrar um repositório; e os domínios que você aprovar ao instalar um plugin.")
+            Text("Sem telemetria, sem conta, sem servidor. As conexões de rede são só estas: a capa do álbum do Spotify, quando a música está ativa; a pergunta ao ChatGPT, quando você escolhe responder aqui; a lista de pull requests no GitHub, se você cadastrar um repositório; o uso do plano no Codex, Antigravity e Grok, consultado por eles, se você ligar; a consulta de versão nova no GitHub, se você ligar ou pedir; o ping e o teste de velocidade, quando você clica em Testar; e os domínios que você aprovar ao instalar um plugin.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }

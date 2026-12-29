@@ -1,4 +1,5 @@
 import SwiftUI
+import AppIntents
 
 /// O que está acontecendo com o Orbe além do humor de base: comemoração rápida, sono e calor.
 final class OrbeState: ObservableObject {
@@ -7,6 +8,33 @@ final class OrbeState: ObservableObject {
     /// Só para testes: força um humor, para conferir o desenho.
     @Published var forced: OrbeMood?
     private var work: DispatchWorkItem?
+
+    /// Foco escolhido pelo filtro de foco do macOS.
+    @Published var focus: OrbeMode = .none
+    /// Ninguém mexe no teclado nem no mouse há um tempo.
+    @Published private(set) var asleep = false
+    private var idleTimer: Timer?
+    private static let idleLimit: TimeInterval = 120
+
+    var mode: OrbeMode { asleep ? .sleep : focus }
+
+    func start() {
+        // O filtro de um foco que já estava ligado quando o app abriu.
+        Task { @MainActor in
+            if let filter = try? await OrbeFocusFilter.current { focus = filter.mode?.mode ?? .none }
+        }
+        idleTimer?.invalidate()
+        let timer = Timer(timeInterval: 2, repeats: true) { [weak self] _ in
+            guard let self, let any = CGEventType(rawValue: ~0) else { return }
+            // Só o tempo desde o último evento: não lê teclas e não pede permissão.
+            let idle = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: any)
+            let now = idle >= Self.idleLimit
+            if now != self.asleep { self.asleep = now }
+        }
+        timer.tolerance = 1
+        RunLoop.main.add(timer, forMode: .common)
+        idleTimer = timer
+    }
 
     /// Comemora por alguns segundos (download terminou, arquivo pronto, copo de água).
     func cheer(for seconds: TimeInterval = 6) {

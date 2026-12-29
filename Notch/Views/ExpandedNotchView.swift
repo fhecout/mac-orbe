@@ -15,9 +15,16 @@ struct ExpandedNotchView: View {
                 .frame(height: manager.metrics.notchHeight)
             Color.clear.frame(height: 6)
             ZStack(alignment: .top) {
-                PageView(page: layout.currentPage)
-                    .id(layout.currentPage.id)
-                    .transition(.page(forward: layout.movedForward, m))
+                if let tab = manager.central {
+                    CentralView(tab: tab)
+                        .id(tab)
+                        .padding(.horizontal, NotchSpacing.panelInset)
+                        .transition(.page(forward: manager.centralForward, m))
+                } else {
+                    PageView(page: layout.currentPage)
+                        .id(layout.currentPage.id)
+                        .transition(.page(forward: layout.movedForward, m))
+                }
             }
             .frame(maxWidth: .infinity, alignment: .top)
             if manager.state == .editing {
@@ -49,7 +56,7 @@ struct ExpandedNotchView: View {
         HStack(spacing: 0) {
             HStack(spacing: 1) {
                 ForEach(Array(layout.pages.enumerated()), id: \.element.id) { index, page in
-                    PageTab(page: page, selected: index == layout.safeIndex, showsName: layout.pages.count <= 4 && manager.state != .editing && manager.expandedWidth >= 820, namespace: nav) {
+                    PageTab(page: page, selected: index == layout.safeIndex && manager.central == nil, showsName: layout.pages.count <= 4 && manager.state != .editing && manager.expandedWidth >= 820, namespace: nav) {
                         manager.selectPage(index)
                     }
                 }
@@ -86,6 +93,15 @@ struct ExpandedNotchView: View {
                     PillButton(title: "Padrão") { manager.animateLayout { layout.reset() } }
                     PillButton(title: "Concluir", tint: settings.accent) { manager.setEditing(false) }
                 } else {
+                    if manager.expandedWidth >= 700 {
+                        ForEach(CentralTab.allCases) { CentralButton(tab: $0, namespace: nav) }
+                    } else {
+                        // No painel estreito cabe um botão só; os outros aparecem com a tela aberta.
+                        CentralButton(tab: .sound, namespace: nav)
+                    }
+                    if manager.expandedWidth >= 700 {
+                        Rectangle().fill(Color.white.opacity(0.14)).frame(width: 1, height: 12).padding(.horizontal, 4)
+                    }
                     IconButton(symbol: "square.grid.2x2", size: 12, help: "Editar widgets") {
                         manager.setEditing(true)
                     }
@@ -108,7 +124,7 @@ struct ExpandedNotchView: View {
         }
         .padding(.horizontal, 12)
         .overlay(alignment: .trailing) {
-            if manager.state != .editing { OrbeCorner().padding(.trailing, 16).offset(y: 3) }
+            if manager.state != .editing { OrbeCorner().padding(.trailing, manager.expandedWidth >= 700 ? 16 : 2).offset(y: 3) }
         }
         .contentShape(Rectangle())
         // Puxar a barra para baixo fixa (ou solta) o painel, com resistência de elástico.
@@ -117,6 +133,44 @@ struct ExpandedNotchView: View {
                 if abs(g.translation.height) > abs(g.translation.width) { manager.dragPull(g.translation.height) }
             }
             .onEnded { _ in manager.endPull() })
+    }
+}
+
+/// Botão de acesso rápido na barra de cima. Com a tela aberta, mostra também o nome.
+private struct CentralButton: View {
+    let tab: CentralTab
+    let namespace: Namespace.ID
+    @ObservedObject private var manager = AppEnvironment.shared.manager
+    @State private var hovering = false
+
+    var body: some View {
+        let selected = manager.central == tab
+        Button { manager.showCentral(tab) } label: {
+            HStack(spacing: 4) {
+                Image(systemName: tab.symbol).font(.system(size: 11, weight: .semibold))
+                    .symbolEffect(.bounce, value: selected)
+                if selected { Text(tab.title).font(NotchFont.label(1.03)).lineLimit(1).fixedSize().transition(.opacity) }
+            }
+            .foregroundStyle(selected || hovering ? .white : Color.white.opacity(0.85))
+            .padding(.horizontal, selected ? 8 : 0)
+            .frame(minWidth: 24).frame(height: 22)
+            .background {
+                if selected {
+                    // A mesma cápsula das páginas: ela desliza de um botão para o outro.
+                    Capsule().fill(Color.white.opacity(0.16))
+                        .overlay(Capsule().strokeBorder(Color.white.opacity(0.08), lineWidth: 0.5))
+                        .matchedGeometryEffect(id: "page", in: namespace)
+                } else {
+                    Capsule().fill(Color.white.opacity(hovering ? 0.12 : 0))
+                }
+            }
+            .contentShape(Capsule())
+        }
+        .buttonStyle(PressableStyle())
+        .onHover { hovering = $0 }
+        .help(selected ? "Voltar para os widgets" : tab.title)
+        .accessibilityLabel(tab.title)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 

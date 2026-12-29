@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import ServiceManagement
+import Combine
 
 /// Reúne os serviços do aplicativo. Tudo roda localmente, sem conta e sem servidor externo.
 final class AppEnvironment {
@@ -20,24 +21,31 @@ final class AppEnvironment {
     let timer: TimerService
     let notes = NotesService()
     let agents: AgentService
+    let usage: UsageService
     let badges: DockBadgeService
     let audio: AudioActivityService
     let whatsapp = WhatsAppFavorites()
     let mirror = MirrorService()
     let plugins = PluginService()
+    let updates: UpdateService
     let downloads: DownloadService
     let wellbeing: WellbeingService
     let chat: ChatService
     let headphones: HeadphoneService
     let pulls: PullRequestService
     let rhythm: RhythmService
+    let mixer = AudioMixerService()
+    let processes: ProcessUsageService
+    let network = NetworkUsageService()
     let screenshots: ScreenshotService
     let hotkeys = HotKeyManager()
     private var statusItem: StatusItemController?
+    private var panelOpening: AnyCancellable?
     private var settingsWindow: NSWindow?
 
     private init() {
         screens = ScreenManager(settings: settings)
+        updates = UpdateService(settings: settings, activities: activities)
         manager = NotchManager(settings: settings, layout: layout, activities: activities, screens: screens)
         music = MusicService(settings: settings, activities: activities)
         calendar = CalendarService(settings: settings, activities: activities)
@@ -45,6 +53,7 @@ final class AppEnvironment {
         system = SystemService(settings: settings, activities: activities)
         timer = TimerService(settings: settings, activities: activities)
         agents = AgentService(settings: settings, activities: activities)
+        usage = UsageService(settings: settings)
         badges = DockBadgeService(settings: settings, activities: activities)
         audio = AudioActivityService(settings: settings, activities: activities, music: music)
         screenshots = ScreenshotService(activities: activities)
@@ -54,6 +63,7 @@ final class AppEnvironment {
         headphones = HeadphoneService(settings: settings, activities: activities)
         pulls = PullRequestService(settings: settings, activities: activities)
         rhythm = RhythmService(settings: settings)
+        processes = ProcessUsageService(settings: settings)
     }
 
     func start() {
@@ -65,8 +75,16 @@ final class AppEnvironment {
         system.start()
         clipboard.start()
         agents.start()
+        usage.onVisible = { [weak self] in self?.manager.refreshBaseState() }
+        usage.start()
+        OrbeState.shared.start()
+        manager.refreshBaseState()
+        panelOpening = manager.$state.removeDuplicates().filter { $0 == .expanding }
+            .sink { [weak self] _ in self?.usage.refreshAgents(olderThan: 2 * 60) }
         badges.start()
         audio.start()
+        mixer.start()
+        updates.start()
         downloads.start()
         wellbeing.start()
         chat.onLayout = { [weak self] in self?.manager.objectWillChange.send() }
@@ -180,8 +198,12 @@ final class AppEnvironment {
         clipboard.clear(includingPinned: true)
         notes.deleteAll()
         plugins.removeAll()
+        mixer.resetApps()
         for name in ["layout", "layout2", "layout3", "layout4", "tray", "clipboard", "notes", "shortcuts", "shortcuts2", "whatsapp"] { JSONStore.remove(name) }
         settings.resetAll()
+        usage.sync()
+        usage.eraseReadings()
+        updates.start()
         layout.reset()
     }
 }

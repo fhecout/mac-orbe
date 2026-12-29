@@ -24,6 +24,7 @@ xcuserdata/
 
 # Local AI assistant and editor settings
 .claude/
+.agents/
 CLAUDE.local.md
 .vscode/
 .idea/
@@ -38,3 +39,5 @@ Documentation/previa-*.png
 # Swift Package (tests)
 .build/
 .swiftpm/
+# Instalador gerado por Scripts/dmg.sh
+Mac-Orbe.dmg

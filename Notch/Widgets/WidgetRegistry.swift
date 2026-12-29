@@ -17,6 +17,7 @@ enum WidgetRegistry {
         case .timer: TimerWidget(size: instance.size)
         case .notes: NotesWidget(size: instance.size)
         case .agents: AgentsWidget(size: instance.size)
+        case .usage: UsageWidget(size: instance.size)
         case .claude: ClaudeCard(size: instance.size)
         case .chatgpt: ChatGPTCard(size: instance.size)
         case .whatsapp: WhatsAppCard(size: instance.size)

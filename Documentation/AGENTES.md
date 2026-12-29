@@ -54,6 +54,41 @@ O script não envia o texto dos pedidos nem o conteúdo dos arquivos, só o nome
 
 Para desligar: apague o bloco `hooks` de `~/.claude/settings.json`, ou desligue em Configurações > Privacidade > Agentes de IA. Sessões do Claude Code já abertas só passam a avisar depois de reiniciadas.
 
+## Uso do plano no notch
+
+Em Configurações > Widgets > Uso dos agentes, marque o que deve aparecer. Vem tudo desligado, e o backup das configurações não leva essa escolha.
+
+- **Notch fechado:** um anel por agente, que enche conforme a janela mais curta do plano: 5 horas, quando existe, ou a semana. Fica amarelo a partir de 80% e vermelho a partir de 95%.
+- **Widget "Uso dos agentes":** as porcentagens de cada janela, com a renovação. Tem os tamanhos pequeno e grande.
+
+Depois da renovação, o anel fica vazio até chegar um número novo.
+
+### Claude Code
+
+Cada pasta de configuração (`~/.claude`, `~/.claude-pessoal`…) é uma conta, com o próprio limite.
+
+O número vem do próprio Claude Code, pelo campo `rate_limits` que ele entrega à [status line](https://code.claude.com/docs/en/statusline) nos planos pagos. Ele só existe depois da primeira resposta da sessão e só atualiza enquanto você usa o Claude Code.
+
+Ligar uma conta muda só o campo `statusLine` do `settings.json` dela. Se você já tinha uma status line, ela continua rodando, e uma cópia do arquivo fica em `settings.json.antes-do-orbe`. Desligar desfaz a mudança. O Mac Orbe só abre o `settings.json` das contas ligadas. O script guarda em `~/Library/Application Support/Notch/uso` só as porcentagens e os horários: nada de conversas, credenciais ou rede. Antes de apagar o Mac Orbe, desligue as contas.
+
+### Codex, Antigravity e Grok
+
+O Mac Orbe executa um comando de cada ferramenta ligada, ao abrir, a cada 15 minutos e ao abrir o painel:
+
+| Agente | Comando |
+|---|---|
+| Codex | `codex app-server --disable plugins`, método `account/rateLimits/read` |
+| Antigravity | `agy usage --json` |
+| Grok | `grok usage --json` |
+
+A ferramenta precisa estar instalada e com a conta do plano conectada. Ela consulta a própria empresa pela internet, com o login que você já fez. O Mac Orbe não lê esse login nem muda as configurações dela, e aproveita da resposta só a porcentagem, a janela e a renovação. No Antigravity, que tem uma cota por grupo de modelos, vale a mais gasta.
+
+O comando do Grok não está na documentação oficial. Se o formato mudar, o anel fica vazio e o motivo aparece em Configurações.
+
+### Teste
+
+`Scripts/testar-uso.sh` confere as leituras, a execução dos comandos e a edição do `settings.json`, com arquivos temporários e ferramentas falsas.
+
 ## Ícones
 
 Quando a origem do evento contém "Claude", "ChatGPT", "Codex", "Cursor", "Discord", "Spotify" ou "Xcode", o notch mostra o ícone do aplicativo instalado neste Mac (lido do sistema, nada embutido).

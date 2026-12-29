@@ -31,37 +31,13 @@ final class ChatService: ObservableObject {
     /// Procura o Codex nas pastas do PATH do terminal da pessoa. Não executa o Codex.
     func locate() {
         DispatchQueue.global(qos: .utility).async {
-            let home = FileManager.default.homeDirectoryForCurrentUser.path
-            var dirs = ["\(home)/.npm-global/bin", "/opt/homebrew/bin", "/usr/local/bin", "\(home)/.local/bin",
-                        "\(home)/.bun/bin", "\(home)/.volta/bin", "/usr/bin", "/bin"]
-            if let shell = Self.loginPath() { dirs = shell.split(separator: ":").map(String.init) + dirs }
-            var seen = Set<String>()
-            dirs = dirs.filter { !$0.isEmpty && seen.insert($0).inserted }
-            let found = dirs.map { $0 + "/codex" }.first { FileManager.default.isExecutableFile(atPath: $0) }
+            let locator = CommandLocator.load()
+            let found = locator.find("codex")
             DispatchQueue.main.async {
-                self.searchPath = dirs.joined(separator: ":")
+                self.searchPath = locator.searchPath
                 self.codexPath = found
             }
         }
-    }
-
-    /// PATH do shell de login, para achar o Codex e o Node instalados pelo npm, Homebrew ou nvm.
-    private static func loginPath() -> String? {
-        let p = Process()
-        p.executableURL = URL(fileURLWithPath: "/bin/zsh")
-        p.arguments = ["-lic", "printf '\\n__ORBE__%s\\n' \"$PATH\""]
-        let out = Pipe()
-        p.standardOutput = out
-        p.standardError = FileHandle.nullDevice
-        p.standardInput = FileHandle.nullDevice
-        guard (try? p.run()) != nil else { return nil }
-        let killer = DispatchWorkItem { if p.isRunning { p.terminate() } }
-        DispatchQueue.global().asyncAfter(deadline: .now() + 6, execute: killer)
-        let data = out.fileHandleForReading.readDataToEndOfFile()
-        p.waitUntilExit()
-        killer.cancel()
-        let text = String(data: data, encoding: .utf8) ?? ""
-        return text.components(separatedBy: "\n").last { $0.hasPrefix("__ORBE__") }.map { String($0.dropFirst(8)) }
     }
 
     func ask(_ text: String) {
