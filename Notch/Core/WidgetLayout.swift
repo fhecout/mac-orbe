@@ -3,7 +3,11 @@ import SwiftUI
 enum WidgetKind: String, Codable, CaseIterable, Identifiable {
     case music, calendar, fileTray, clipboard, mirror, shortcuts, system, timer, notes, agents, usage
     case claude, chatgpt, whatsapp, discord, prompter
+    /// Drawn by an installed plugin. `WidgetInstance.pluginID` says which one.
+    case plugin
     var id: String { rawValue }
+
+    static let builtIn = allCases.filter { $0 != .plugin }
 
     var title: String {
         switch self {
@@ -23,6 +27,7 @@ enum WidgetKind: String, Codable, CaseIterable, Identifiable {
         case .whatsapp: return "WhatsApp"
         case .discord: return "Discord"
         case .prompter: return "Pauta de reunião"
+        case .plugin: return "Plugin"
         }
     }
 
@@ -44,6 +49,7 @@ enum WidgetKind: String, Codable, CaseIterable, Identifiable {
         case .whatsapp: return "phone.bubble"
         case .discord: return "headphones"
         case .prompter: return "text.bubble"
+        case .plugin: return "puzzlepiece.extension"
         }
     }
 
@@ -62,6 +68,7 @@ enum WidgetKind: String, Codable, CaseIterable, Identifiable {
         case .agents: return [.small, .medium, .large]
         case .usage: return [.small, .large]
         case .claude, .chatgpt, .whatsapp, .discord: return [.small, .medium, .large]
+        case .plugin: return WidgetSize.allCases
         }
     }
 
@@ -107,6 +114,8 @@ struct WidgetInstance: Codable, Identifiable, Equatable {
     var id = UUID()
     var kind: WidgetKind
     var size: WidgetSize
+    /// Only for `kind == .plugin`.
+    var pluginID: String? = nil
 }
 
 struct WidgetPage: Codable, Identifiable, Equatable {
@@ -122,6 +131,23 @@ struct WidgetPage: Codable, Identifiable, Equatable {
     /// Colunas que um widget ocupa nesta página ("Largura completa" ocupa a linha toda).
     func span(_ w: WidgetInstance) -> Int {
         w.size == .full ? columnCount : min(w.size.columns, columnCount)
+    }
+}
+
+extension WidgetPage {
+    private enum CodingKeys: String, CodingKey { case id, name, symbol, widgets, columns }
+
+    /// Skips widgets this version does not know instead of losing the whole layout.
+    init(from decoder: Decoder) throws {
+        struct Lenient: Decodable {
+            let widget: WidgetInstance?
+            init(from decoder: Decoder) throws { widget = try? WidgetInstance(from: decoder) }
+        }
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(id: try c.decode(UUID.self, forKey: .id), name: try c.decode(String.self, forKey: .name),
+                  symbol: try c.decode(String.self, forKey: .symbol),
+                  widgets: try c.decode([Lenient].self, forKey: .widgets).compactMap(\.widget),
+                  columns: try c.decodeIfPresent(Int.self, forKey: .columns))
     }
 }
 
@@ -194,14 +220,14 @@ final class LayoutStore: ObservableObject {
 
     /// Vai para a primeira página que contém o widget pedido.
     @discardableResult
-    func select(kind: WidgetKind) -> Bool {
-        guard let i = pages.firstIndex(where: { $0.widgets.contains { $0.kind == kind } }) else { return false }
+    func select(kind: WidgetKind, pluginID: String? = nil) -> Bool {
+        guard let i = pages.firstIndex(where: { $0.widgets.contains { $0.kind == kind && $0.pluginID == pluginID } }) else { return false }
         select(index: i)
         return true
     }
 
-    func add(_ kind: WidgetKind) {
-        pages[safeIndex].widgets.append(WidgetInstance(kind: kind, size: kind.defaultSize))
+    func add(_ widget: WidgetInstance) {
+        pages[safeIndex].widgets.append(widget)
     }
 
     func remove(_ id: UUID) {

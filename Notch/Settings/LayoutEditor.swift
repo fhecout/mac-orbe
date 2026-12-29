@@ -21,6 +21,7 @@ extension WidgetKind {
         case .whatsapp: return Color(hex: 0x1FA855)
         case .discord: return NotchColors.discord
         case .prompter: return Color(hex: 0x636366)
+        case .plugin: return Color(hex: 0x5E5CE6)
         }
     }
 
@@ -43,6 +44,7 @@ extension WidgetKind {
         case .whatsapp: return "Atalho para o WhatsApp."
         case .discord: return "Atalho para o Discord."
         case .prompter: return "Pauta para ler durante a reunião."
+        case .plugin: return "Widget instalado por um plugin."
         }
     }
 }
@@ -59,7 +61,7 @@ extension LayoutStore {
         var copy = currentPage
         copy.id = UUID()
         copy.name += " (cópia)"
-        copy.widgets = copy.widgets.map { WidgetInstance(kind: $0.kind, size: $0.size) }
+        copy.widgets = copy.widgets.map { WidgetInstance(kind: $0.kind, size: $0.size, pluginID: $0.pluginID) }
         pages.insert(copy, at: safeIndex + 1)
         currentIndex = safeIndex + 1
     }
@@ -69,6 +71,7 @@ extension LayoutStore {
 struct LayoutEditorPage: View {
     @ObservedObject private var layout = AppEnvironment.shared.layout
     @ObservedObject private var settings = AppEnvironment.shared.settings
+    @ObservedObject private var plugins = AppEnvironment.shared.plugins
     @State private var selected: UUID? = LayoutEditorPage.initialSelection
     @State private var confirmDelete = false
     @State private var confirmReset = false
@@ -205,10 +208,10 @@ struct LayoutEditorPage: View {
     @ViewBuilder private var inspector: some View {
         if let w = selectedWidget {
             HStack(spacing: 10) {
-                SettingsTile(symbol: w.kind.symbol, tint: w.kind.tint, size: 24)
-                Text(w.kind.title).font(.system(size: 13, weight: .semibold))
+                SettingsTile(symbol: w.symbol, tint: w.kind.tint, size: 24)
+                Text(w.title).font(.system(size: 13, weight: .semibold))
                 Picker("Tamanho", selection: Binding(get: { w.size }, set: { s in change { layout.resize(w.id, to: s) } })) {
-                    ForEach(w.kind.supportedSizes) { Text($0.title).tag($0) }
+                    ForEach(w.supportedSizes) { Text($0.title).tag($0) }
                 }
                 .labelsHidden()
                 .frame(width: 160)
@@ -238,31 +241,32 @@ struct LayoutEditorPage: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Catálogo de widgets").font(.system(size: 13, weight: .semibold))
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 250), spacing: 0, alignment: .top)], spacing: 0) {
-                ForEach(WidgetKind.allCases) { kind in
-                    let count = page.widgets.filter { $0.kind == kind }.count
+                ForEach(plugins.widgetChoices) { choice in
+                    let count = page.widgets.filter { $0.kind == choice.kind && $0.pluginID == choice.pluginID }.count
+                    let summary = choice.pluginID.flatMap { plugins.plugin($0)?.manifest?.description } ?? choice.kind.summary
                     HStack(spacing: 10) {
-                        SettingsTile(symbol: kind.symbol, tint: kind.tint, size: 28)
+                        SettingsTile(symbol: choice.symbol, tint: choice.kind.tint, size: 28)
                         VStack(alignment: .leading, spacing: 1) {
                             HStack(spacing: 6) {
-                                Text(kind.title).font(.system(size: 12.5, weight: .medium))
+                                Text(choice.title).font(.system(size: 12.5, weight: .medium))
                                 if count > 0 {
                                     Text(count == 1 ? "na página" : "\(count) na página")
                                         .font(.system(size: 10, weight: .medium))
                                         .foregroundStyle(.secondary)
                                 }
                             }
-                            Text(kind.summary).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(2)
+                            Text(summary).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(2)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 4)
                         Button {
-                            change { layout.add(kind) }
+                            change { layout.add(choice.instance) }
                             selected = layout.currentPage.widgets.last?.id
                         } label: {
                             Image(systemName: "plus")
                         }
-                        .help("Adicionar \(kind.title) a \(page.name)")
-                        .accessibilityLabel("Adicionar \(kind.title)")
+                        .help("Adicionar \(choice.title) a \(page.name)")
+                        .accessibilityLabel("Adicionar \(choice.title)")
                     }
                     .padding(.horizontal, 12)
                     .padding(.vertical, 9)
@@ -334,10 +338,10 @@ private struct CanvasTile: View {
     var body: some View {
         Button(action: select) {
             VStack(spacing: 3) {
-                Image(systemName: widget.kind.symbol)
+                Image(systemName: widget.symbol)
                     .font(.system(size: 14, weight: .medium))
                     .foregroundStyle(.white)
-                Text(widget.kind.title)
+                Text(widget.title)
                     .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(Color.white.opacity(0.85))
                     .lineLimit(1)
@@ -363,8 +367,8 @@ private struct CanvasTile: View {
             }
             return true
         }
-        .help("\(widget.kind.title) · \(widget.size.title)")
-        .accessibilityLabel("\(widget.kind.title), \(widget.size.title)")
+        .help("\(widget.title) · \(widget.size.title)")
+        .accessibilityLabel("\(widget.title), \(widget.size.title)")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

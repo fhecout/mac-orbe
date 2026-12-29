@@ -2,6 +2,7 @@ import AppKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
+        AppMenu.install()
         // Evita duas cópias brigando pela mesma região da tela.
         if let id = Bundle.main.bundleIdentifier {
             let others = NSRunningApplication.runningApplications(withBundleIdentifier: id)
@@ -167,7 +168,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // Mexe nas páginas como o editor faz: add=<tipo>, dup, right, left, del, cols=<n>, reset.
             let parts = arg.split(separator: ":").map(String.init)
             switch parts.first {
-            case "add": if let k = WidgetKind(rawValue: parts.last ?? "") { env.layout.add(k) }
+            case "add":
+                if let kind = WidgetKind(rawValue: parts.last ?? ""), kind != .plugin {
+                    env.layout.add(WidgetInstance(kind: kind, size: kind.defaultSize))
+                }
             case "dup": env.layout.duplicateCurrentPage()
             case "right": env.layout.movePage(by: 1)
             case "left": env.layout.movePage(by: -1)

@@ -12,6 +12,7 @@ extension SettingsSection {
         case .interactions: return NotchColors.orange
         case .animations: return NotchColors.purple
         case .widgets: return Color(hex: 0x0FA3B1)
+        case .plugins: return Color(hex: 0x5E5CE6)
         case .hotkeys: return Color(hex: 0x636366)
         case .privacy: return Color(hex: 0x5E5CE6)
         case .performance: return NotchColors.red
@@ -29,6 +30,7 @@ extension SettingsSection {
         case .interactions: return "Como o notch abre, fecha e reage ao cursor."
         case .animations: return "Velocidade e força dos movimentos."
         case .widgets: return "Música, calendário, temporizador e avisos do Orbe."
+        case .plugins: return "Instale widgets novos sem recompilar o aplicativo."
         case .hotkeys: return "Atalhos de teclado que funcionam em qualquer aplicativo."
         case .privacy: return "Permissões do macOS e o que fica guardado no Mac."
         case .performance: return "Bateria e frequência de atualização."
@@ -48,6 +50,8 @@ extension SettingsSection {
         case .appearance: return "tema cor destaque vidro liquid glass desfoque curvatura sombra escala largura medidores"
         case .interactions: return "mouse passar clique abrir fechar prévia trackpad gestos tátil brilho som volume fixar"
         case .animations: return "velocidade elasticidade intensidade movimento reduzido transições"
+        case .widgets: return "música spotify apple music dança ritmo calendário reuniões temporizador pomodoro download água pausa humor fone bluetooth pull request github chatgpt codex bateria"
+        case .plugins: return "plugin plugins instalar repositório github gitlab bitbucket widget extensão"
         case .widgets: return "música spotify apple music dança ritmo calendário reuniões temporizador pomodoro download água pausa humor fone bluetooth pull request github chatgpt codex bateria claude uso limite porcentagem antigravity grok"
         case .hotkeys: return "atalhos teclado teclas print captura tela screenshot"
         case .privacy: return "permissões câmera calendário automação área de transferência histórico agentes notificações dados apagar"

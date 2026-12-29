@@ -29,7 +29,7 @@ struct ExpandedNotchView: View {
             .frame(maxWidth: .infinity, alignment: .top)
             if manager.state == .editing {
                 WidgetGalleryStrip()
-                    .frame(height: 50)
+                    .frame(height: manager.galleryHeight)
                     .transition(.opacity)
             }
             Spacer(minLength: 0)

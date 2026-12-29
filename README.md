@@ -33,6 +33,7 @@ Mac Orbe is a native macOS app that turns the notch into a small control center:
 - [How to use it](#how-to-use-it)
 - [Make it yours with AI](#make-it-yours-with-ai)
 - [Project structure](#project-structure)
+- [Plugins](#plugins)
 - [Connect your coding agent](#connect-your-coding-agent)
 - [Privacy](#privacy)
 - [Known limits](#known-limits)
@@ -199,17 +200,26 @@ Notch/
 ├── DesignSystem/   Colors, shapes, materials and Orbe (Orbe.swift)
 ├── Motion/         Durations, springs and transitions
 ├── Persistence/    Local storage
+├── Plugins/        Widgets installed without rebuilding the app
 ├── Resources/      App icon
 ├── Services/       Music, audio, sounds
 ├── Settings/       Preferences
 ├── Views/          Open, closed and preview states
 └── Widgets/        One folder per widget
-Scripts/            Build, icon and coding-agent hooks
+Examples/Plugins/   Sample plugin
+Scripts/            Build, tests, icon and coding-agent hooks
+Tests/              Automated tests
 Video/              Launch video, animated in code
 Documentation/      Technical notes (Portuguese)
 ```
 
 Good places to start: `DesignSystem/Orbe.swift` for the character, `Motion/SpringPresets.swift` for the feel of the animation and `Widgets/` for new features.
+
+## Plugins
+
+A plugin adds a widget without rebuilding or reinstalling the app. It is a folder with a `manifest.json` and a `main.js`. Install it in **Settings > Plugins**, from a folder or from a public GitHub, GitLab or Bitbucket repository, and try the sample in `Examples/Plugins/copos-de-agua.orbeplugin`.
+
+Each plugin runs in its own isolated process, with no access to your files. It can only reach the domains you approve when you install it. See [`Documentation/PLUGINS.md`](Documentation/PLUGINS.md) (Portuguese) to create your own.
 
 ## Connect your coding agent
 
@@ -243,6 +253,7 @@ To keep an eye on your Claude Code, Codex, Antigravity and Grok plan limits in t
   - the Spotify album cover, while music is on;
   - your question to ChatGPT, sent to OpenAI through Codex, if you choose to get answers in the notch;
   - the pull request list from GitHub, every 5 minutes, if you add a repository;
+  - the domains you approve when you install a plugin.
   - your plan usage, checked by the Codex, Antigravity or Grok tool itself every 15 minutes, only if you turn it on;
   - the new version check on GitHub, only if you turn it on in Settings or ask for it;
   - the ping (to 1.1.1.1) and the macOS speed test (Apple servers), only when you click Test.
@@ -261,7 +272,7 @@ To keep an eye on your Claude Code, Codex, Antigravity and Grok plan limits in t
 ## Contributing
 
 1. Fork the repository and create a branch.
-2. Make your change and check that `./Scripts/build.sh` ends with `BUILD SUCCEEDED`.
+2. Make your change and check that `./Scripts/test.sh` passes and `./Scripts/build.sh` ends with `BUILD SUCCEEDED`.
 3. Open a pull request with a screenshot or a short video.
 
 Bugs and ideas are welcome in [Issues](https://github.com/fhecout/mac-orbe/issues). Made a different Orbe? Show it there too.
@@ -423,6 +434,12 @@ Não mude nenhum comportamento. Compile e liste tudo o que você traduziu.
 
 **Regras que valem para qualquer prompt:** nada de APIs privadas, nada de telemetria, pedir permissão só quando a pessoa ligar o recurso e nunca apagar arquivos originais da bandeja.
 
+## Plugins
+
+Um plugin acrescenta um widget sem compilar nem reinstalar o aplicativo. É uma pasta com um `manifest.json` e um `main.js`. Instale em **Configurações > Plugins**, a partir de uma pasta ou de um repositório público no GitHub, no GitLab ou no Bitbucket, e experimente o exemplo em `Examples/Plugins/copos-de-agua.orbeplugin`.
+
+Cada plugin roda em um processo isolado, sem acesso aos seus arquivos, e só alcança os domínios que você aprova ao instalar. Para criar o seu, veja [`Documentation/PLUGINS.md`](Documentation/PLUGINS.md).
+
 ## Ligue o seu agente de código
 
 Qualquer ferramenta pode mandar um evento para o Orbe. Ele escuta apenas no seu próprio Mac.
@@ -455,6 +472,7 @@ Para ligar o Claude Code pelos hooks oficiais, veja [`Documentation/AGENTES.md`]
   - a capa do álbum do Spotify, quando a música está ativa;
   - a sua pergunta ao ChatGPT, enviada à OpenAI pelo Codex, se você escolher responder no notch;
   - a lista de pull requests do GitHub, a cada 5 minutos, se você cadastrar um repositório;
+  - os domínios que você aprovar ao instalar um plugin.
   - o uso do seu plano, consultado pela própria ferramenta do Codex, Antigravity ou Grok a cada 15 minutos, só se você ligar;
   - a consulta de versão nova no GitHub, só se você ligar ou pedir nos Ajustes;
   - o ping (para 1.1.1.1) e o teste de velocidade do macOS (servidores da Apple), só quando você clica em Testar.
@@ -471,7 +489,7 @@ Para ligar o Claude Code pelos hooks oficiais, veja [`Documentation/AGENTES.md`]
 
 ## Contribua
 
-Faça um fork, crie uma branch, confira se `./Scripts/build.sh` termina com `BUILD SUCCEEDED` e abra um pull request com uma imagem ou um vídeo curto. Erros, ideias e Orbes diferentes são bem-vindos nas [Issues](https://github.com/fhecout/mac-orbe/issues).
+Faça um fork, crie uma branch, confira se `./Scripts/test.sh` passa e se `./Scripts/build.sh` termina com `BUILD SUCCEEDED`, e abra um pull request com uma imagem ou um vídeo curto. Erros, ideias e Orbes diferentes são bem-vindos nas [Issues](https://github.com/fhecout/mac-orbe/issues).
 
 ## Por que "Orbe"?
 

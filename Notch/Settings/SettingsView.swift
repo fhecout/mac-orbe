@@ -3,7 +3,7 @@ import AppKit
 import EventKit
 
 enum SettingsSection: String, CaseIterable, Identifiable {
-    case general, screens, layout, appearance, orbe, interactions, animations, widgets, hotkeys, privacy, performance, about
+    case general, screens, layout, appearance, orbe, interactions, animations, widgets, plugins, hotkeys, privacy, performance, about
     var id: String { rawValue }
 
     var title: String {
@@ -16,6 +16,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .interactions: return "Interações"
         case .animations: return "Animações"
         case .widgets: return "Widgets"
+        case .plugins: return "Plugins"
         case .hotkeys: return "Atalhos"
         case .privacy: return "Privacidade"
         case .performance: return "Desempenho"
@@ -33,6 +34,7 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .interactions: return "cursorarrow.motionlines"
         case .animations: return "wand.and.stars"
         case .widgets: return "square.grid.2x2"
+        case .plugins: return "puzzlepiece.extension"
         case .hotkeys: return "keyboard"
         case .privacy: return "hand.raised"
         case .performance: return "speedometer"
@@ -94,6 +96,7 @@ struct SettingsView: View {
                         case .interactions: InteractionsSection()
                         case .animations: AnimationsSection()
                         case .widgets: WidgetsSection()
+                        case .plugins: PluginsSection()
                         case .hotkeys: HotkeysSection()
                         case .privacy: PrivacySection()
                         case .performance: PerformanceSection()
@@ -701,12 +704,12 @@ private struct PrivacySection: View {
             LabeledContent("Onde ficam", value: AppPaths.support.path)
             Button("Mostrar pasta no Finder") { NSWorkspace.shared.activateFileViewerSelecting([AppPaths.support]) }
             Button("Apagar todos os dados do Mac Orbe…", role: .destructive) { confirmErase = true }
-                .confirmationDialog("Apagar notas, histórico, bandeja, atalhos e preferências do Mac Orbe?", isPresented: $confirmErase) {
+                .confirmationDialog("Apagar notas, histórico, bandeja, atalhos, plugins e preferências do Mac Orbe?", isPresented: $confirmErase) {
                     Button("Apagar tudo", role: .destructive) { AppEnvironment.shared.eraseAllData() }
                 } message: {
                     Text("Seus arquivos originais não são tocados. Esta ação não pode ser desfeita.")
                 }
-            Text("Sem telemetria, sem conta, sem servidor. As conexões de rede são só estas: a capa do álbum do Spotify, quando a música está ativa; a pergunta ao ChatGPT, quando você escolhe responder aqui; a lista de pull requests no GitHub, se você cadastrar um repositório; o uso do plano no Codex, Antigravity e Grok, consultado por eles, se você ligar; a consulta de versão nova no GitHub, se você ligar ou pedir; e o ping e o teste de velocidade, quando você clica em Testar.")
+            Text("Sem telemetria, sem conta, sem servidor. As conexões de rede são só estas: a capa do álbum do Spotify, quando a música está ativa; a pergunta ao ChatGPT, quando você escolhe responder aqui; a lista de pull requests no GitHub, se você cadastrar um repositório; o uso do plano no Codex, Antigravity e Grok, consultado por eles, se você ligar; a consulta de versão nova no GitHub, se você ligar ou pedir; o ping e o teste de velocidade, quando você clica em Testar; e os domínios que você aprovar ao instalar um plugin.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }

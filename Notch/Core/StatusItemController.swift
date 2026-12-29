@@ -80,11 +80,11 @@ final class StatusItemController: NSObject, NSMenuDelegate {
 
         let widgets = NSMenuItem(title: "Widgets", action: nil, keyEquivalent: "")
         let sub = NSMenu()
-        for kind in WidgetKind.allCases {
-            let i = NSMenuItem(title: kind.title, action: #selector(openWidget(_:)), keyEquivalent: "")
+        for choice in env.plugins.widgetChoices {
+            let i = NSMenuItem(title: choice.title, action: #selector(openWidget(_:)), keyEquivalent: "")
             i.target = self
-            i.representedObject = kind.rawValue
-            i.image = NSImage(systemSymbolName: kind.symbol, accessibilityDescription: nil)
+            i.representedObject = choice
+            i.image = NSImage(systemSymbolName: choice.symbol, accessibilityDescription: nil)
             sub.addItem(i)
         }
         widgets.submenu = sub
@@ -140,7 +140,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         env.manager.showCentral(tab)
     }
     @objc private func openWidget(_ sender: NSMenuItem) {
-        guard let raw = sender.representedObject as? String, let kind = WidgetKind(rawValue: raw) else { return }
-        env.manager.open(showing: kind, pin: true)
+        guard let choice = sender.representedObject as? WidgetChoice else { return }
+        env.manager.open(showing: choice.kind, pluginID: choice.pluginID, pin: true)
     }
 }

@@ -36,5 +36,8 @@ Video/musica/*.wav
 Video/final/*.mp4
 Documentation/previa-*.png
 
+# Swift Package (tests)
+.build/
+.swiftpm/
 # Instalador gerado por Scripts/dmg.sh
 Mac-Orbe.dmg
