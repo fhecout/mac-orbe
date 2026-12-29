@@ -19,7 +19,7 @@ struct Contributor: Identifiable {
     static let all: [Contributor] = [
         Contributor(
             name: "Nicolas Almeida",
-            work: "Fez os visuais do Orbe, a porcentagem de uso no notch, o aviso de versão nova e a automação que publica cada versão.",
+            work: "Fez os visuais e os modos do Orbe, a porcentagem de uso no notch, o aviso de versão nova e a automação que publica cada versão.",
             linkedIn: "https://www.linkedin.com/in/nicolas-almeida-/",
             gitHub: "https://github.com/AlmeidaSNicolas"),
         Contributor(

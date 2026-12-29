@@ -357,7 +357,9 @@ private struct OrbeSection: View {
             }
             Text("Depois de 2 minutos sem mexer no Mac, o Orbe tira uma soneca.")
             if state.systemFocus == nil {
-                Text("Para o Orbe acompanhar o foco sozinho, ligue o Mac Orbe em Acesso Total ao Disco e reabra o app. Ele só lê o registro de qual foco está ligado.")
+                Text("Para acompanhar o foco sem liberar nada: Ajustes do Sistema > Foco > escolha o foco > Filtros de foco > Adicionar > Mac Orbe, e escolha o modo.")
+                    .font(.caption).foregroundStyle(.secondary)
+                Text("Se preferir não configurar cada foco, ligue o Mac Orbe em Acesso Total ao Disco e reabra o app. Ele só lê o registro de qual foco está ligado.")
                     .font(.caption).foregroundStyle(.secondary)
                 Button("Abrir Acesso Total ao Disco…") {
                     if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {

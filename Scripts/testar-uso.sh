@@ -112,6 +112,10 @@ check(failure("trava", "exec sleep 30", timeout: 0.5) == .timedOut, "limite de t
 check(failure("teimosa", "trap '' TERM; while :; do sleep 0.2; done", timeout: 0.5) == .timedOut, "ignora o encerramento")
 let server = "while read l; do case \"$l\" in *'\"id\":1'*) echo '{\"id\":1,\"result\":{}}'; echo '{\"method\":\"aviso\"}';; *'\"id\":2'*) echo '\(codexWeek)';; esac; done"
 check(try UsageAgent.codex.reading(from: execute("codex", server, .codex)) == week, "conversa com o Codex")
+let claude = #"{"type":"control_response","response":{"subtype":"success","request_id":"usage","response":{"rate_limits":{"five_hour":{"utilization":42,"resets_at":"2026-12-29T20:00:00.123+00:00"},"seven_day":{"utilization":7.5,"resets_at":null}}}}}"#
+check(ClaudeUsageAnswer.isAnswer(Data(claude.utf8)), "resposta do Claude")
+check(try ClaudeUsageAnswer.reading(from: Data(claude.utf8)).windows.map(\.usedPercentage) == [42, 7.5], "limite da conta do Claude")
+do { _ = try ClaudeUsageAnswer.reading(from: Data(#"{"response":{"response":{"rate_limits":null}}}"#.utf8)); check(false, "conta sem limite") } catch {}
 check(failure("fecha", "exec 0<&-; exit 0", .codex) == .failed, "Codex que fecha sem responder")
 let missing = AgentCommand(executable: URL(fileURLWithPath: dir + "/nao-existe"), arguments: [], searchPath: "")
 do { _ = try missing.run(); check(false, "ferramenta ausente") } catch { check(error as? AgentCommand.Failure == .notStarted, "ferramenta ausente") }

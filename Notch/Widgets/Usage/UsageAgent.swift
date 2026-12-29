@@ -76,7 +76,9 @@ struct ClaudeUsageAnswer: Decodable {
         let resets_at: String?
     }
 
-    static let arguments = ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose"]
+    /// Sem hooks, servidores MCP nem histórico: a consulta não pode disparar as automações da pessoa a cada 5 minutos.
+    static let arguments = ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
+                            "--strict-mcp-config", "--no-session-persistence", "--settings", #"{"disableAllHooks":true}"#]
 
     static let input = [
         #"{"type":"control_request","request_id":"init","request":{"subtype":"initialize"}}"#,

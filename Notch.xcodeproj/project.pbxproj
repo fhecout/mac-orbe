@@ -184,7 +184,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.8.0;
+				MARKETING_VERSION = 0.8.1;
 				PRODUCT_BUNDLE_IDENTIFIER = local.felipe.notch;
 				PRODUCT_MODULE_NAME = Notch;
 				PRODUCT_NAME = "Mac Orbe";
@@ -217,7 +217,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 0.8.0;
+				MARKETING_VERSION = 0.8.1;
 				PRODUCT_BUNDLE_IDENTIFIER = local.felipe.notch;
 				PRODUCT_MODULE_NAME = Notch;
 				PRODUCT_NAME = "Mac Orbe";

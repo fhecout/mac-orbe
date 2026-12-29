@@ -53,7 +53,7 @@ Mac Orbe is a native macOS app that turns the notch into a small control center:
 **New in 0.8.1**
 
 - **Three new Orbe looks:** Backend, DevOps and QA, in **Settings > Orbe**. Backend grabs a coffee at work.
-- **Orbe follows your Focus:** Do Not Disturb, Work and Personal change him on their own. It needs Full Disk Access. You can also pick the mode by hand in **Settings > Orbe**, or with the links `macorbe://modo/trabalho`, `naoperturbe`, `pessoal` and `auto` (handy in the Shortcuts app).
+- **Orbe follows your Focus:** Do Not Disturb, Work and Personal change him on their own if you grant Full Disk Access. Without it, set up each Focus in System Settings > Focus > Focus Filters > Mac Orbe. You can also pick the mode by hand in **Settings > Orbe**, or with the links `macorbe://modo/trabalho`, `naoperturbe`, `pessoal` and `auto` (handy in the Shortcuts app).
 - **Claude limit for the whole account:** the number now includes what you use on the website and app, not only in the terminal.
 
 Made by [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
@@ -265,7 +265,7 @@ To keep an eye on your Claude Code, Codex, Antigravity and Grok plan limits in t
 - Each ChatGPT question in the notch is independent, and it does not appear in your ChatGPT history.
 - Pull request alerts work only with public repositories.
 - The Discord buttons send keyboard shortcuts and need the Accessibility permission. The real mute state is not shown.
-- Following the Focus only covers Do Not Disturb, Work and Personal, not focuses you create. It reads a file macOS does not document, so a system update can break it, and after updating the app you may need to grant Full Disk Access again.
+- Following the Focus through Full Disk Access only covers Do Not Disturb, Work and Personal; for the others, use the Focus filter. It reads a file macOS does not document, so a system update can break it, and after updating the app you may need to grant Full Disk Access again.
 - The downloadable version is not notarized by Apple.
 
 ## Contributing
@@ -315,7 +315,7 @@ O Mac Orbe é um aplicativo nativo para macOS que transforma o recorte da câmer
 **Novidades da 0.8.1**
 
 - **Três visuais novos do Orbe:** Backend, DevOps e QA, em **Configurações > Orbe**. O Backend pega um café no trabalho.
-- **O Orbe acompanha o seu foco:** Não perturbe, Trabalho e Pessoal mudam o jeito dele sozinhos. Precisa de Acesso Total ao Disco. Também dá para escolher o modo à mão em **Configurações > Orbe**, ou com os links `macorbe://modo/trabalho`, `naoperturbe`, `pessoal` e `auto` (úteis no app Atalhos).
+- **O Orbe acompanha o seu foco:** Não perturbe, Trabalho e Pessoal mudam o jeito dele sozinhos se você liberar o Acesso Total ao Disco. Sem isso, configure cada foco em Ajustes do Sistema > Foco > Filtros de foco > Mac Orbe. Também dá para escolher o modo à mão em **Configurações > Orbe**, ou com os links `macorbe://modo/trabalho`, `naoperturbe`, `pessoal` e `auto` (úteis no app Atalhos).
 - **Limite do Claude da conta inteira:** o número agora conta também o uso pelo site e pelo app, não só pelo terminal.
 
 Feito por [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
@@ -486,7 +486,7 @@ Para ligar o Claude Code pelos hooks oficiais, veja [`Documentation/AGENTES.md`]
 - Cada pergunta ao ChatGPT no notch é independente da anterior e não aparece no histórico do ChatGPT.
 - O aviso de pull request funciona só com repositórios públicos.
 - Os botões do Discord enviam atalhos de teclado e pedem a permissão de Acessibilidade. O estado real do microfone não aparece.
-- Acompanhar o foco vale só para Não perturbe, Trabalho e Pessoal, não para focos que você criar. Ele lê um arquivo que o macOS não documenta, então uma atualização do sistema pode quebrar isso, e depois de atualizar o app talvez seja preciso liberar o Acesso Total ao Disco de novo.
+- Acompanhar o foco pelo Acesso Total ao Disco vale só para Não perturbe, Trabalho e Pessoal; nos outros, use o filtro de foco. Ele lê um arquivo que o macOS não documenta, então uma atualização do sistema pode quebrar isso, e depois de atualizar o app talvez seja preciso liberar o Acesso Total ao Disco de novo.
 - A versão para baixar não é autenticada pela Apple.
 
 ## Contribua

@@ -16,12 +16,16 @@ final class OrbeState: ObservableObject {
     /// Ninguém mexe no teclado nem no mouse há um tempo.
     @Published private(set) var asleep = false
     private var idleTimer: Timer?
+    private var nextFocusTry = Date.distantPast
     private static let idleLimit: TimeInterval = 120
 
     /// A soneca vale sempre; depois vem a escolha feita nas Configurações e, no automático, o foco.
     var mode: OrbeMode {
         if asleep { return .sleep }
-        return OrbeMode(rawValue: AppEnvironment.shared.settings.orbeModeRaw) ?? systemFocus ?? focus
+        if let chosen = OrbeMode(rawValue: AppEnvironment.shared.settings.orbeModeRaw) { return chosen }
+        // O registro só conhece três focos. Nos outros, vale o filtro que a pessoa configurou.
+        if let systemFocus, systemFocus != .none { return systemFocus }
+        return focus
     }
 
     func start() {
@@ -45,7 +49,10 @@ final class OrbeState: ObservableObject {
     }
 
     private func refreshFocus() {
+        // Sem permissão, tenta só de minuto em minuto.
+        guard systemFocus != nil || Date() >= nextFocusTry else { return }
         let read = Self.readSystemFocus()
+        nextFocusTry = Date().addingTimeInterval(60)
         if read != systemFocus { systemFocus = read }
     }
 
