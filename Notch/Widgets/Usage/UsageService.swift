@@ -45,6 +45,8 @@ final class UsageService: ObservableObject {
     private var clock: Timer?
 
     private static let refreshInterval: TimeInterval = 15 * 60
+    /// O Claude responde sem gastar limite, então dá para perguntar mais vezes.
+    private static let claudeInterval: TimeInterval = 5 * 60
 
     private let settings: AppSettings
     private let folder = AppPaths.folder("uso")
@@ -52,6 +54,8 @@ final class UsageService: ObservableObject {
     private var locator: CommandLocator?
     private var lastAttempt: [UsageAgent: Date] = [:]
     private var running: Set<UsageAgent> = []
+    private var claudeAttempt: [String: Date] = [:]
+    private var claudeRunning: Set<String> = []
     private var refreshTimer: Timer?
     private var watcher: DispatchSourceFileSystemObject?
     private var expiry: Timer?
@@ -104,6 +108,7 @@ final class UsageService: ObservableObject {
         onVisible?()
         scheduleRefresh()
         refreshAgents(olderThan: Self.refreshInterval)
+        refreshClaude(olderThan: Self.claudeInterval)
     }
 
     private func syncAccounts() {
@@ -139,6 +144,36 @@ final class UsageService: ObservableObject {
         }
     }
 
+    /// Pergunta o total de cada conta ligada, para o número não depender de usar o terminal.
+    func refreshClaude(olderThan age: TimeInterval) {
+        guard let locator, let path = locator.find("claude") else { return }
+        for account in connected where !claudeRunning.contains(account.id)
+            && Date().timeIntervalSince(claudeAttempt[account.id] ?? .distantPast) >= age {
+            claudeRunning.insert(account.id)
+            claudeAttempt[account.id] = Date()
+            var command = AgentCommand(executable: URL(fileURLWithPath: path), arguments: ClaudeUsageAnswer.arguments,
+                                       searchPath: locator.searchPath, input: ClaudeUsageAnswer.input,
+                                       isAnswer: ClaudeUsageAnswer.isAnswer, timeout: 40)
+            // Na conta padrão a variável fica de fora: com ela o Claude Code procura outro login.
+            if account.id != "claude" { command.environment = ["CLAUDE_CONFIG_DIR": account.folder.path] }
+            let request = command
+            DispatchQueue.global(qos: .utility).async { [weak self] in
+                let result = Result { try ClaudeUsageAnswer.reading(from: request.run()) }
+                DispatchQueue.main.async { self?.finish(account, result) }
+            }
+        }
+    }
+
+    private func finish(_ account: UsageAccount, _ result: Result<UsageReading, Error>) {
+        claudeRunning.remove(account.id)
+        guard connected.contains(account) else { return }
+        // Se falhar, fica valendo o que a status line entregar.
+        guard case .success(let reading) = result else { return }
+        readings[account.id] = reading
+        updatedAt[account.id] = Date()
+        scheduleExpiry()
+    }
+
     func refreshAgents(olderThan age: TimeInterval) {
         for agent in enabledAgents where Date().timeIntervalSince(lastAttempt[agent] ?? .distantPast) >= age { refresh(agent) }
     }
@@ -172,9 +207,12 @@ final class UsageService: ObservableObject {
     private func scheduleRefresh() {
         refreshTimer?.invalidate()
         refreshTimer = nil
-        guard !enabledAgents.isEmpty else { return }
-        let timer = Timer(timeInterval: Self.refreshInterval, repeats: true) { [weak self] _ in self?.refreshAgents(olderThan: 60) }
-        timer.tolerance = 60
+        guard !enabledAgents.isEmpty || !connected.isEmpty else { return }
+        let timer = Timer(timeInterval: Self.claudeInterval, repeats: true) { [weak self] _ in
+            self?.refreshAgents(olderThan: Self.refreshInterval - 60)
+            self?.refreshClaude(olderThan: Self.claudeInterval - 60)
+        }
+        timer.tolerance = 30
         RunLoop.main.add(timer, forMode: .common)
         refreshTimer = timer
     }
@@ -285,7 +323,8 @@ final class UsageService: ObservableObject {
             let id = url.deletingPathExtension().lastPathComponent
             next[id] = readings[id].map(reading.merged) ?? reading
             // O script grava o arquivo a cada status line, então a data dele é a da última notícia.
-            if let date = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate, updatedAt[id] != date {
+            if let date = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate,
+               date > (updatedAt[id] ?? .distantPast) {
                 updatedAt[id] = date
             }
         }

@@ -16,6 +16,13 @@ APP="$ROOT/build/Release/Mac Orbe.app"
 # O Info.plist gerado pelo Xcode sai sem a chave do ícone, e o app aparecia sem ícone.
 /usr/libexec/PlistBuddy -c 'Add :CFBundleIconFile string AppIcon' "$APP/Contents/Info.plist" 2>/dev/null && echo "Ícone registrado no Info.plist." || true
 
+# Registra o endereço macorbe://, usado pelas automações do app Atalhos para trocar o modo do Orbe.
+PLIST="$APP/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c 'Delete :CFBundleURLTypes' "$PLIST" 2>/dev/null || true
+/usr/libexec/PlistBuddy -c 'Add :CFBundleURLTypes array' -c 'Add :CFBundleURLTypes:0 dict' \
+  -c "Add :CFBundleURLTypes:0:CFBundleURLName string $BUNDLE_ID" \
+  -c 'Add :CFBundleURLTypes:0:CFBundleURLSchemes array' -c 'Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string macorbe' "$PLIST"
+
 # Assina com um certificado de desenvolvimento, se existir. Assim o macOS lembra as
 # permissões (calendário, câmera, automação) entre uma atualização e outra.
 # Sem certificado, fica a assinatura local (ad-hoc), que também roda normalmente.

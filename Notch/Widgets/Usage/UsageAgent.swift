@@ -62,6 +62,50 @@ enum UsageAgent: String, CaseIterable, Identifiable {
 
 enum UsageAnswerError: Error { case noLimits }
 
+/// Limite da conta do Claude, pedido ao próprio Claude Code. Vale para o site, o app e o terminal juntos.
+/// Só pergunta o uso: nenhuma mensagem é enviada ao modelo.
+struct ClaudeUsageAnswer: Decodable {
+    private struct Envelope: Decodable { let type: String; let response: Body }
+    private struct Body: Decodable { let request_id: String }
+    private struct Response: Decodable { let response: Result }
+    private struct Result: Decodable { let response: Usage? }
+    private struct Usage: Decodable { let rate_limits: Limits? }
+    private struct Limits: Decodable { let five_hour, seven_day: Window? }
+    private struct Window: Decodable {
+        let utilization: Double?
+        let resets_at: String?
+    }
+
+    static let arguments = ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose"]
+
+    static let input = [
+        #"{"type":"control_request","request_id":"init","request":{"subtype":"initialize"}}"#,
+        #"{"type":"control_request","request_id":"usage","request":{"subtype":"get_usage","skip_behaviors":true}}"#,
+    ]
+
+    static func isAnswer(_ line: Data) -> Bool {
+        guard let envelope = try? JSONDecoder().decode(Envelope.self, from: line) else { return false }
+        return envelope.type == "control_response" && envelope.response.request_id == "usage"
+    }
+
+    static func reading(from data: Data) throws -> UsageReading {
+        let limits = try JSONDecoder().decode(Response.self, from: data).response.response?.rate_limits
+        let windows = [
+            window(limits?.five_hour, .fiveHours, length: 5 * 60 * 60),
+            window(limits?.seven_day, .week, length: 7 * 24 * 60 * 60),
+        ].compactMap { $0 }
+        guard !windows.isEmpty else { throw UsageAnswerError.noLimits }
+        return UsageReading(windows: windows)
+    }
+
+    private static func window(_ window: Window?, _ kind: UsageWindow.Kind, length: TimeInterval) -> UsageWindow? {
+        guard let window, let used = window.utilization else { return nil }
+        // Janela ainda sem uso vem sem data de renovação.
+        let reset = Date(iso8601: window.resets_at) ?? Date().addingTimeInterval(length)
+        return UsageWindow(kind: kind, usedPercentage: used, resetsAt: reset)
+    }
+}
+
 private struct CodexAnswer: Decodable {
     struct Envelope: Decodable { let id: Int? }
     struct Result: Decodable { let rateLimits: Limits }

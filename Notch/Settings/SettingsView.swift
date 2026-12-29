@@ -316,6 +316,7 @@ private struct AppearanceSection: View {
 private struct OrbeSection: View {
     @ObservedObject private var settings = AppEnvironment.shared.settings
     @State private var preview = OrbeMode.none
+    @ObservedObject private var state = OrbeState.shared
 
     var body: some View {
         Section("Visual") {
@@ -323,7 +324,7 @@ private struct OrbeSection: View {
                 ForEach(OrbeMode.allCases) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
-            HStack(spacing: 12) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), spacing: 12) {
                 ForEach(OrbeLook.allCases) { card($0) }
             }
             LabeledContent("Cor do visual escolhido") {
@@ -350,9 +351,23 @@ private struct OrbeSection: View {
                 }))
         }
         Section("Modos") {
+            Picker("Modo do Orbe", selection: bind(\.orbeModeRaw)) {
+                Text("Automático").tag("auto")
+                ForEach([OrbeMode.dnd, .work, .personal]) { Text($0.title).tag($0.rawValue) }
+            }
             Text("Depois de 2 minutos sem mexer no Mac, o Orbe tira uma soneca.")
-            Text("Para ele mudar com o foco: Ajustes do Sistema > Foco > escolha o foco > Filtros de foco > Adicionar > Mac Orbe, e escolha o modo.")
-                .font(.caption).foregroundStyle(.secondary)
+            if state.systemFocus == nil {
+                Text("Para o Orbe acompanhar o foco sozinho, ligue o Mac Orbe em Acesso Total ao Disco e reabra o app. Ele só lê o registro de qual foco está ligado.")
+                    .font(.caption).foregroundStyle(.secondary)
+                Button("Abrir Acesso Total ao Disco…") {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") {
+                        NSWorkspace.shared.open(url)
+                    }
+                }
+            } else {
+                Text("No automático, o Orbe acompanha o foco do macOS: Não perturbe, Trabalho e Pessoal.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
         }
     }
 
@@ -534,7 +549,7 @@ private struct WidgetsSection: View {
             }
             Text("O anel no notch enche conforme a janela mais curta do plano: 5 horas, quando existe, ou a semana. Para ver as porcentagens, adicione o widget Uso dos agentes em Painel.")
                 .font(.caption).foregroundStyle(.secondary)
-            Text("Claude Code: ligar uma conta acrescenta o Mac Orbe à status line no settings.json dela; a que você já usa continua funcionando, e uma cópia do arquivo fica ao lado. O número atualiza enquanto você usa o Claude Code, em planos pagos.")
+            Text("Claude Code: ligar uma conta acrescenta o Mac Orbe à status line no settings.json dela; a que você já usa continua funcionando, e uma cópia do arquivo fica ao lado. A cada 5 minutos o Mac Orbe também pede ao Claude Code o total da conta, que já inclui o site e o app. Nenhuma mensagem é enviada e o Mac Orbe não lê o seu login. Vale em planos pagos.")
                 .font(.caption).foregroundStyle(.secondary)
             Text("Codex, Antigravity e Grok: o Mac Orbe executa o comando de cada um a cada 15 minutos e ao abrir o painel. A própria ferramenta faz a consulta pela internet. O Mac Orbe não lê o seu login nem muda as configurações delas.")
                 .font(.caption).foregroundStyle(.secondary)

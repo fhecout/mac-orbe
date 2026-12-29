@@ -79,7 +79,10 @@ final class AppEnvironment {
         OrbeState.shared.start()
         manager.refreshBaseState()
         panelOpening = manager.$state.removeDuplicates().filter { $0 == .expanding }
-            .sink { [weak self] _ in self?.usage.refreshAgents(olderThan: 2 * 60) }
+            .sink { [weak self] _ in
+                self?.usage.refreshAgents(olderThan: 2 * 60)
+                self?.usage.refreshClaude(olderThan: 60)
+            }
         badges.start()
         audio.start()
         mixer.start()

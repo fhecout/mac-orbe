@@ -8,6 +8,8 @@ struct AgentCommand {
     let arguments: [String]
     let searchPath: String
     var input: [String] = []
+    /// Variáveis a mais só para esta execução.
+    var environment: [String: String] = [:]
     /// Reconhece a linha da resposta quando a ferramenta não termina sozinha.
     var isAnswer: ((Data) -> Bool)?
     var timeout: TimeInterval = 20
@@ -21,7 +23,9 @@ struct AgentCommand {
         process.executableURL = executable
         process.arguments = arguments
         process.currentDirectoryURL = folder
-        process.environment = ProcessInfo.processInfo.environment.merging(["PATH": searchPath]) { $1 }
+        process.environment = ProcessInfo.processInfo.environment
+            .merging(["PATH": searchPath]) { $1 }
+            .merging(environment) { $1 }
         process.standardInput = stdin
         process.standardOutput = stdout
         process.standardError = FileHandle.nullDevice

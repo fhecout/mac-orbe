@@ -165,6 +165,8 @@ final class AppSettings: ObservableObject {
     @Stored("orbeLook") var orbeLookRaw = OrbeLook.original.rawValue
     /// Cor escolhida para o Orbe (0xRRGGBB). Zero = a cor do visual.
     @Stored("orbeColor") var orbeColor = 0
+    /// Modo escolhido à mão. "auto" deixa o filtro de foco do macOS decidir.
+    @Stored("orbeMode") var orbeModeRaw = "auto"
     @Stored("orbeInNotch") var orbeInNotch = true
     /// O Orbe ouve o som do player para dançar no ritmo. Pede a permissão de áudio do sistema.
     @Stored("danceToMusic") var danceToMusic = false

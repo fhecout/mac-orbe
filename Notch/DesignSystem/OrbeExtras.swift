@@ -11,18 +11,25 @@ final class OrbeState: ObservableObject {
 
     /// Foco escolhido pelo filtro de foco do macOS.
     @Published var focus: OrbeMode = .none
+    /// Foco lido do registro do próprio macOS. `nil` quando o app não tem Acesso Total ao Disco.
+    @Published private(set) var systemFocus: OrbeMode?
     /// Ninguém mexe no teclado nem no mouse há um tempo.
     @Published private(set) var asleep = false
     private var idleTimer: Timer?
     private static let idleLimit: TimeInterval = 120
 
-    var mode: OrbeMode { asleep ? .sleep : focus }
+    /// A soneca vale sempre; depois vem a escolha feita nas Configurações e, no automático, o foco.
+    var mode: OrbeMode {
+        if asleep { return .sleep }
+        return OrbeMode(rawValue: AppEnvironment.shared.settings.orbeModeRaw) ?? systemFocus ?? focus
+    }
 
     func start() {
         // O filtro de um foco que já estava ligado quando o app abriu.
         Task { @MainActor in
             if let filter = try? await OrbeFocusFilter.current { focus = filter.mode?.mode ?? .none }
         }
+        refreshFocus()
         idleTimer?.invalidate()
         let timer = Timer(timeInterval: 2, repeats: true) { [weak self] _ in
             guard let self, let any = CGEventType(rawValue: ~0) else { return }
@@ -30,10 +37,35 @@ final class OrbeState: ObservableObject {
             let idle = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: any)
             let now = idle >= Self.idleLimit
             if now != self.asleep { self.asleep = now }
+            self.refreshFocus()
         }
         timer.tolerance = 1
         RunLoop.main.add(timer, forMode: .common)
         idleTimer = timer
+    }
+
+    private func refreshFocus() {
+        let read = Self.readSystemFocus()
+        if read != systemFocus { systemFocus = read }
+    }
+
+    /// Não existe API pública que diga qual foco está ligado, então isto lê o arquivo onde o macOS o anota.
+    private static func readSystemFocus() -> OrbeMode? {
+        let url = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/DoNotDisturb/DB/Assertions.json")
+        guard let data = try? Data(contentsOf: url),
+              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let store = (root["data"] as? [[String: Any]])?.first else { return nil }
+        let records = store["storeAssertionRecords"] as? [[String: Any]] ?? []
+        let latest = records.max {
+            ($0["assertionStartDateTimestamp"] as? Double ?? 0) < ($1["assertionStartDateTimestamp"] as? Double ?? 0)
+        }
+        let details = latest?["assertionDetails"] as? [String: Any]
+        let id = details?["assertionDetailsModeIdentifier"] as? String ?? ""
+        if id == "com.apple.donotdisturb.mode.default" { return .dnd }
+        if id == "com.apple.focus.work" { return .work }
+        if id.hasPrefix("com.apple.focus.personal") { return .personal }
+        return OrbeMode.none
     }
 
     /// Comemora por alguns segundos (download terminou, arquivo pronto, copo de água).

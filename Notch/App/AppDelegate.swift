@@ -1,6 +1,16 @@
 import AppKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    /// macorbe://modo/trabalho, naoperturbe, pessoal ou auto. É o que o app Atalhos abre quando um foco muda.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        let modes = ["naoperturbe": OrbeMode.dnd.rawValue, "trabalho": OrbeMode.work.rawValue,
+                     "pessoal": OrbeMode.personal.rawValue, "auto": "auto"]
+        for url in urls where url.scheme == "macorbe" && url.host == "modo" {
+            guard let mode = modes[url.lastPathComponent] else { continue }
+            AppEnvironment.shared.settings.orbeModeRaw = mode
+        }
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Evita duas cópias brigando pela mesma região da tela.
         if let id = Bundle.main.bundleIdentifier {
