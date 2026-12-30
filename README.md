@@ -50,6 +50,14 @@ Mac Orbe is a native macOS app that turns the notch into a small control center:
 
 **And Orbe?** He sits in the corner of the panel. He blinks, follows your cursor with his eyes, dances when music plays and celebrates when a coding agent finishes. Click him and he jumps.
 
+**New in 0.9.0**
+
+- **Update from inside the app:** when a new version is out, Mac Orbe shows **Update now ("Atualizar agora")** in **Settings > General ("Geral") > Updates ("Atualizações")** and in the menu bar menu. It downloads the version from GitHub, checks the file, swaps the app and reopens by itself.
+- **Update automatically ("Atualizar automaticamente"):** turn it on in the same place and Orbe does all of that on its own while the Mac is idle. It is off by default.
+- **If the new version does not open, the previous one comes back.** The old app is only removed after the new one opens.
+
+If you are on 0.8.1 or earlier, download 0.9.0 by hand this time. The button works from 0.9.0 onwards. After an update, macOS may ask for permissions such as calendar or camera again.
+
 **New in 0.8.1**
 
 - **Three new Orbe looks:** Backend, DevOps and QA, in **Settings > Orbe**. Backend grabs a coffee at work.
@@ -119,7 +127,7 @@ You need a Mac with macOS 15 or later. A MacBook with a notch is ideal. On other
 3. Open Mac Orbe from there. macOS blocks it the first time, because the app is not notarized by Apple. Close the warning (do not move the app to the Trash).
 4. Go to **System Settings > Privacy & Security**, scroll down to **Security** and click **Open Anyway**. Confirm with your password or Touch ID.
 
-You only need to do this once per version. Because the download has a local (ad-hoc) signature, macOS may ask for permissions such as calendar or camera again after an update.
+You need to do this for each version you download by hand. Because the download has a local (ad-hoc) signature, macOS may ask for permissions such as calendar or camera again after an update.
 
 ### Build from source
 
@@ -312,6 +320,14 @@ O Mac Orbe é um aplicativo nativo para macOS que transforma o recorte da câmer
 
 **E o Orbe?** Ele fica no canto do painel. Pisca, segue o cursor com os olhos, dança quando toca música e comemora quando um agente de código termina. Clique nele e ele pula.
 
+**Novidades da 0.9.0**
+
+- **Atualização por dentro do app:** quando sai uma versão nova, o Mac Orbe mostra **Atualizar agora** em **Configurações > Geral > Atualizações** e também no menu da barra de menus. Ele baixa a versão daqui do GitHub, confere o arquivo, troca o aplicativo e reabre sozinho.
+- **Atualizar automaticamente:** ligue essa opção no mesmo lugar e ele faz tudo isso sozinho quando o Mac estiver parado. Vem desligada.
+- **Se a versão nova não abrir, a anterior volta.** O aplicativo antigo só sai depois que o novo abre.
+
+Quem está na 0.8.1 ou em uma versão anterior precisa baixar a 0.9.0 à mão desta vez. O botão vale da 0.9.0 em diante. Depois de atualizar, o macOS pode pedir de novo permissões como calendário ou câmera.
+
 **Novidades da 0.8.1**
 
 - **Três visuais novos do Orbe:** Backend, DevOps e QA, em **Configurações > Orbe**. O Backend pega um café no trabalho.
@@ -373,7 +389,7 @@ Você precisa de um Mac com macOS 15 ou mais novo. O ideal é um MacBook com not
 3. Abra o Mac Orbe por lá. O macOS bloqueia na primeira vez, porque ele não é autenticado pela Apple. Feche o aviso (não mova o aplicativo para o Lixo).
 4. Vá em **Ajustes do Sistema > Privacidade e Segurança**, desça até **Segurança** e clique em **Abrir Mesmo Assim**. Confirme com sua senha ou Touch ID.
 
-Isso só é necessário uma vez por versão. Como o download tem assinatura local (ad-hoc), o macOS pode pedir de novo permissões como calendário ou câmera depois de uma atualização.
+Isso é necessário a cada versão que você baixar à mão. Como o download tem assinatura local (ad-hoc), o macOS pode pedir de novo permissões como calendário ou câmera depois de uma atualização.
 
 ### Compilar pelo código
 
