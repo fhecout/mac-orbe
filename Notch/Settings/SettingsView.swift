@@ -527,7 +527,7 @@ private struct WidgetsSection: View {
                 Stepper("Depois de \(settings.breakInterval) min direto no Mac", value: Binding(get: { settings.breakInterval }, set: {
                     settings.breakInterval = $0; AppEnvironment.shared.wellbeing.start() }), in: 20...120, step: 10)
             }
-            Text("Os lembretes não aparecem se você já estiver longe do Mac. O copinho foi ideia do Matheus Alcantara.")
+            Text("Os lembretes não aparecem se você já estiver longe do Mac.")
                 .font(.caption).foregroundStyle(.secondary)
             Toggle("Humor do Orbe (sono com bateria fraca, suor com o Mac pesado)", isOn: bind(\.orbeMoods))
             Toggle("Avisar quando um fone Bluetooth conectar", isOn: bind(\.headphoneAlerts))

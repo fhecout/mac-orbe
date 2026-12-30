@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Lembretes de água e de pausa. A ideia do copinho é do Matheus Alcantara.
+/// Lembretes de água e de pausa.
 /// Usa só o tempo desde a última tecla ou movimento do mouse, que o macOS informa sem dizer o que foi digitado.
 final class WellbeingService: ObservableObject {
     @Published private(set) var glasses = 0

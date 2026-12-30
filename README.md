@@ -86,7 +86,7 @@ Made by [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
 - **Screenshots, the easy way:** press `⇧⌘S`, drag an area and let go. The screenshot flies up to the notch, already copied, so you just paste with `⌘V`. Click a window to grab only that window, or press Space for the whole screen. Prefer other keys? Change them in **Settings > Shortcuts** ("Atalhos").
 - **Download alerts:** Orbe tells you when a download finishes.
 - **Ask ChatGPT in the notch:** the answer comes through Codex, OpenAI's official tool. You need Codex installed and signed in. Without it, the card copies your question and opens ChatGPT.
-- **Water and break reminders:** the little cup was an idea by Matheus Alcantara.
+- **Water and break reminders:** a little cup by the notch reminds you to drink water and take a break.
 - **Orbe's mood:** he gets sleepy when the battery is low and sweats when the Mac is under heavy load.
 - **Bluetooth headphones:** an alert when they connect, with the battery level when macOS reports it.
 - **Smaller images and zip files:** right-click a file in the tray. The result is a new file next to the original.
@@ -348,7 +348,7 @@ Feito por [Nicolas Almeida](https://github.com/AlmeidaSNicolas).
 - **Print de tela do jeito fácil:** aperte `⇧⌘S`, arraste a área e solte. O print sobe até o notch, já copiado, e é só colar com `⌘V`. Clique em uma janela para pegar só ela, ou aperte Espaço para a tela inteira. Prefere outras teclas? Troque em **Configurações > Atalhos**.
 - **Aviso de download:** o Orbe avisa quando um download termina.
 - **Pergunte ao ChatGPT no notch:** a resposta vem pelo Codex, a ferramenta oficial da OpenAI. É preciso ter o Codex instalado e com a conta conectada. Sem ele, o cartão copia a pergunta e abre o ChatGPT.
-- **Lembretes de água e de pausa:** o copinho foi ideia do Matheus Alcantara.
+- **Lembretes de água e de pausa:** um copinho no notch lembra você de beber água e fazer uma pausa.
 - **Humor do Orbe:** ele fica com sono quando a bateria está fraca e sua quando o Mac está pesado.
 - **Fone Bluetooth:** um aviso quando ele conecta, com a bateria quando o macOS informa.
 - **Diminuir imagem e criar zip:** clique com o botão direito em um arquivo da bandeja. O resultado é um arquivo novo ao lado do original.
