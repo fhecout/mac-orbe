@@ -26,8 +26,8 @@ enum SettingsBackup {
         Mirror(reflecting: settings).children.compactMap { ($0.value as? AnyStored)?.key }
     }
 
-    /// Ligar uma conta muda o settings.json dela, e ligar um agente usa a internet: a escolha não viaja para outro Mac.
-    private static let localKeys: Set<String> = ["usageAccounts", "usageAgents"]
+    /// Ligar uma conta muda o settings.json dela, e ligar um agente usa a internet; atualizar sozinho instala programas: a escolha não viaja para outro Mac.
+    private static let localKeys: Set<String> = ["usageAccounts", "usageAgents", "autoUpdate"]
 
     private static func portableKeys(of settings: AppSettings) -> [String] {
         keys(of: settings).filter { !localKeys.contains($0) }

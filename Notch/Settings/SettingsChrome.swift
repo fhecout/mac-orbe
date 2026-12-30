@@ -41,7 +41,7 @@ extension SettingsSection {
     /// Palavras que levam a esta página pela busca da barra lateral.
     var keywords: String {
         switch self {
-        case .general: return "iniciar login dock barra de menus ícone discreto avisos idioma backup exportar importar restaurar padrão atualizações versão nova"
+        case .general: return "iniciar login dock barra de menus ícone discreto avisos idioma backup exportar importar restaurar padrão atualizações atualizar automaticamente versão nova"
         case .screens: return "monitor monitores tela telas externo display tela cheia identificar avisos cursor"
         case .layout: return "painel páginas widgets catálogo mover arrastar tamanho adicionar remover editar largura colunas"
         case .orbe: return "orbe visual bichinho dj dev cor foco soneca não perturbe trabalho pessoal notch"

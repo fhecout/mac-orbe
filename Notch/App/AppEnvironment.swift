@@ -86,6 +86,14 @@ final class AppEnvironment {
         badges.start()
         audio.start()
         mixer.start()
+        updates.isBusy = { [weak self] in
+            guard let self else { return true }
+            // ~0 é "qualquer tipo de entrada": o Mac precisa estar parado há um minuto.
+            let idle = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: ~0)!)
+            return idle < 60 || ![.collapsed, .compact].contains(self.manager.state) || self.timer.isActive
+                || self.screenshots.isActive || self.mirror.isActive || self.audio.discordMicInUse || self.chat.phase == .thinking
+                || self.settingsWindow?.isVisible == true
+        }
         updates.start()
         downloads.start()
         wellbeing.start()

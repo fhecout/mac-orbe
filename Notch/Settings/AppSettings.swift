@@ -85,6 +85,8 @@ final class AppSettings: ObservableObject {
     @Stored("discreetMode") var discreetMode = false
     @Stored("pauseActivities") var pauseActivities = false
     @Stored("checkForUpdates") var checkForUpdates = false
+    /// Baixar e instalar versões novas sem perguntar, quando o Mac estiver parado.
+    @Stored("autoUpdate") var autoUpdate = false
 
     // Aparência
     @Stored("theme") var themeRaw = NotchTheme.black.rawValue

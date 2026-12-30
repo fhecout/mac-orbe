@@ -109,7 +109,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         v.isEnabled = false
         menu.addItem(v)
         if let release = env.updates.available {
-            add(menu, "Baixar a versão \(release.version)…", #selector(download))
+            add(menu, "Atualizar para a versão \(release.version)", #selector(download))
         }
         menu.addItem(.separator())
         add(menu, "Encerrar Mac Orbe", #selector(quit), key: "q")
@@ -132,7 +132,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     @objc private func settings() { env.showSettings() }
     @objc private func welcome() { env.showWelcome() }
     @objc private func download() {
-        if let url = env.updates.available?.url { NSWorkspace.shared.open(url) }
+        env.updates.update()
     }
     @objc private func quit() { NSApp.terminate(nil) }
     @objc private func openCentral(_ sender: NSMenuItem) {

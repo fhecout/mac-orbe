@@ -253,7 +253,7 @@ To keep an eye on your Claude Code, Codex, Antigravity and Grok plan limits in t
   - your question to ChatGPT, sent to OpenAI through Codex, if you choose to get answers in the notch;
   - the pull request list from GitHub, every 5 minutes, if you add a repository;
   - your plan usage, checked by the tool itself (Claude Code every 5 minutes; Codex, Antigravity or Grok every 15), only if you turn it on;
-  - the new version check on GitHub, only if you turn it on in Settings or ask for it;
+  - the new version check and download on GitHub, only if you turn it on in Settings or ask for it;
   - the ping (to 1.1.1.1) and the macOS speed test (Apple servers), only when you click Test.
 
 ## Known limits
@@ -475,7 +475,7 @@ Para ligar o Claude Code pelos hooks oficiais, veja [`Documentation/AGENTES.md`]
   - a sua pergunta ao ChatGPT, enviada à OpenAI pelo Codex, se você escolher responder no notch;
   - a lista de pull requests do GitHub, a cada 5 minutos, se você cadastrar um repositório;
   - o uso do seu plano, consultado pela própria ferramenta (Claude Code a cada 5 minutos; Codex, Antigravity ou Grok a cada 15), só se você ligar;
-  - a consulta de versão nova no GitHub, só se você ligar ou pedir nos Ajustes;
+  - a consulta e o download de versão nova no GitHub, só se você ligar ou pedir nas Configurações;
   - o ping (para 1.1.1.1) e o teste de velocidade do macOS (servidores da Apple), só quando você clica em Testar.
 
 ## Limites conhecidos

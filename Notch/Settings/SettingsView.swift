@@ -231,14 +231,26 @@ private struct GeneralSection: View {
                 settings.checkForUpdates = $0
                 updates.start()
             }))
+            Toggle("Atualizar automaticamente", isOn: Binding(get: { settings.autoUpdate }, set: {
+                settings.autoUpdate = $0
+                updates.start()
+            }))
             LabeledContent(updateStatus) {
-                if let release = updates.available {
-                    Link("Baixar", destination: release.url)
+                if case .downloading(let fraction) = updates.install {
+                    ProgressView(value: fraction).frame(width: 140).accessibilityLabel("Baixando a atualização")
+                } else if updates.install == .installing {
+                    ProgressView().controlSize(.small)
+                } else if updates.available != nil {
+                    Button("Atualizar agora") { updates.update() }.buttonStyle(.borderedProminent)
                 } else {
                     Button("Verificar agora") { updates.check() }.disabled(updates.status == .checking)
                 }
             }
-            Text("Desligado, o Mac Orbe não consulta nada sozinho. Ligado, pergunta ao GitHub qual é a última versão ao abrir e uma vez por dia. Nada é baixado nem instalado.")
+            if case .failed(let reason) = updates.install, let release = updates.available {
+                Text(reason).font(.caption).foregroundStyle(.orange)
+                Link("Baixar pela página da versão", destination: release.url)
+            }
+            Text("Com as duas opções desligadas, o Mac Orbe não consulta nada sozinho. Com uma delas ligada, ele pergunta ao GitHub qual é a última versão ao abrir e uma vez por dia. No automático, baixa a versão nova, confere o arquivo e reabre atualizado quando o Mac estiver parado. Depois de atualizar, o macOS pode pedir as permissões de novo.")
                 .font(.caption).foregroundStyle(.secondary)
         }
         Section("Indicadores na barra de menus") {
@@ -260,6 +272,8 @@ private struct GeneralSection: View {
 
 private extension GeneralSection {
     var updateStatus: String {
+        if updates.install == .installing { return "Instalando…" }
+        if case .downloading(let fraction) = updates.install { return "Baixando… \(Int(fraction * 100))%" }
         switch updates.status {
         case .idle: return "Versão \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?")"
         case .checking: return "Verificando…"
@@ -723,7 +737,7 @@ private struct PrivacySection: View {
                 } message: {
                     Text("Seus arquivos originais não são tocados. Esta ação não pode ser desfeita.")
                 }
-            Text("Sem telemetria, sem conta, sem servidor. As conexões de rede são só estas: a capa do álbum do Spotify, quando a música está ativa; a pergunta ao ChatGPT, quando você escolhe responder aqui; a lista de pull requests no GitHub, se você cadastrar um repositório; o uso do plano no Codex, Antigravity e Grok, consultado por eles, se você ligar; a consulta de versão nova no GitHub, se você ligar ou pedir; e o ping e o teste de velocidade, quando você clica em Testar.")
+            Text("Sem telemetria, sem conta, sem servidor. As conexões de rede são só estas: a capa do álbum do Spotify, quando a música está ativa; a pergunta ao ChatGPT, quando você escolhe responder aqui; a lista de pull requests no GitHub, se você cadastrar um repositório; o uso do plano no Codex, Antigravity e Grok, consultado por eles, se você ligar; a consulta e o download de versão nova no GitHub, se você ligar ou pedir; e o ping e o teste de velocidade, quando você clica em Testar.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }

@@ -116,6 +116,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 let windows = env.usage.kinds(of: source).map { "\($0.title) \(env.usage.window(source, $0)?.text ?? "-")" }.joined(separator: "/")
                 return source.id + "=" + windows + (env.usage.errors[source.id].map { " (\($0))" } ?? "")
             }.joined(separator: " | ")
+        case "atualizar":
+            // atualizar=ver consulta; atualizar=ja instala; sem nada, só mostra a situação.
+            if arg == "ver" { env.updates.check() }
+            if arg == "ja" { env.updates.update() }
+            return "\(UpdateService.currentVersion) \(env.updates.status) \(env.updates.install)".replacingOccurrences(of: "\"", with: "'")
         case "visual": env.settings.orbeLookRaw = arg
         case "foco": OrbeState.shared.focus = OrbeMode(rawValue: arg) ?? .none
         case "cheer": OrbeState.shared.cheer()
