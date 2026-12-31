@@ -138,12 +138,12 @@ git clone https://github.com/fhecout/mac-orbe.git
 ```
 
 ```bash
-cd mac-orbe && ./Scripts/build.sh --install --open
+cd mac-orbe && make run
 ```
 
-Prefer not to use git? Click **Code > Download ZIP**, unzip it, open Terminal in the folder and run `./Scripts/build.sh --install --open`.
+Prefer not to use git? Click **Code > Download ZIP**, unzip it, open Terminal in the folder and run `make run`.
 
-The script builds the app, installs it in `~/Applications/Mac Orbe.app` and opens it.
+`make run` builds the app, installs it in `~/Applications/Mac Orbe.app` and opens it. The other common tasks are `make build`, `make dmg`, `make test` and `make clean`.
 
 ## How to use it
 
@@ -279,7 +279,7 @@ To keep an eye on your Claude Code, Codex, Antigravity and Grok plan limits in t
 ## Contributing
 
 1. Fork the repository and create a branch.
-2. Make your change and check that `./Scripts/build.sh` ends with `BUILD SUCCEEDED`.
+2. Make your change and check that `make build` ends with `BUILD SUCCEEDED`.
 3. Open a pull request with a screenshot or a short video.
 
 Bugs and ideas are welcome in [Issues](https://github.com/fhecout/mac-orbe/issues). Made a different Orbe? Show it there too.
@@ -400,12 +400,12 @@ git clone https://github.com/fhecout/mac-orbe.git
 ```
 
 ```bash
-cd mac-orbe && ./Scripts/build.sh --install --open
+cd mac-orbe && make run
 ```
 
-Não usa git? Clique em **Code > Download ZIP**, descompacte, abra o Terminal na pasta e rode `./Scripts/build.sh --install --open`.
+Não usa git? Clique em **Code > Download ZIP**, descompacte, abra o Terminal na pasta e rode `make run`.
 
-O script compila, instala em `~/Applications/Mac Orbe.app` e abre.
+O `make run` compila, instala em `~/Applications/Mac Orbe.app` e abre. As outras tarefas comuns são `make build`, `make dmg`, `make test` e `make clean`.
 
 ## Como usar
 
@@ -507,7 +507,7 @@ Para ligar o Claude Code pelos hooks oficiais, veja [`Documentation/AGENTES.md`]
 
 ## Contribua
 
-Faça um fork, crie uma branch, confira se `./Scripts/build.sh` termina com `BUILD SUCCEEDED` e abra um pull request com uma imagem ou um vídeo curto. Erros, ideias e Orbes diferentes são bem-vindos nas [Issues](https://github.com/fhecout/mac-orbe/issues).
+Faça um fork, crie uma branch, confira se `make build` termina com `BUILD SUCCEEDED` e abra um pull request com uma imagem ou um vídeo curto. Erros, ideias e Orbes diferentes são bem-vindos nas [Issues](https://github.com/fhecout/mac-orbe/issues).
 
 ## Por que "Orbe"?
 
